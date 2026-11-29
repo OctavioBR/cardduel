@@ -8,6 +8,7 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 
 import { useAuth } from "../auth/AuthContext";
+import { FactionIcon } from "../cards/FactionIcon";
 import { FACTION_NAME } from "../cards/factions";
 import { type Deck, deckApi } from "../decks/api";
 import { defaultDeck, seatableDecks } from "../decks/default-deck";
@@ -15,14 +16,7 @@ import { clock } from "../room/clock";
 import { type SearchState, searchSeconds, useQueueSearch } from "../room/queue-search";
 import copy from "../strings/en.json";
 import en from "../strings/home.en.json";
-
-interface Record {
-  wins: number;
-  losses: number;
-  draws: number;
-  disconnectWins: number;
-  disconnectLosses: number;
-}
+import { type Record, type ShownRecord, shownRecord } from "./record";
 
 /** Room navigation state: the Home Deck takes the Seat (#108). */
 export interface RoomEntry {
@@ -34,16 +28,25 @@ export interface HomeEntry {
   findMatch?: { deckId: string; competitive: boolean };
 }
 
+/** A Turn Timer length has at most three digits: the longest is 600 seconds. */
+const TURN_TIMER_DIGITS = String(MAX_TURN_TIMER_SECONDS).length;
+
+function stepTurnTimer(value: string, delta: 1 | -1): string {
+  if (value === "") return String(MIN_TURN_TIMER_SECONDS);
+  const seconds = Math.min(MAX_TURN_TIMER_SECONDS, Number(value) + delta);
+  return String(Math.max(MIN_TURN_TIMER_SECONDS, seconds));
+}
+
 /**
- * Home, top to bottom: title, Deck picker, the Recently Active Players count (#119), Find a
- * Match, one compact Room row (Create, then join by code) and the Record (#108). The selected
- * Deck is the one that takes the Seat.
+ * Home (#127): the Deck list on one side; Matchmaking, the Room (Host or Join) and the Record
+ * on the other. The two sides stack on narrow screens, Deck list first. The selected Deck is
+ * the one that takes the Seat.
  */
 export function HomePage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { account } = useAuth();
-  const [record, setRecord] = useState<Record | null>(null);
+  const [record, setRecord] = useState<ShownRecord | null>(null);
   const [recordError, setRecordError] = useState(false);
   // Recently Active Players come with the Record (#119); on failure the count just stays hidden.
   const [recentlyActive, setRecentlyActive] = useState<number | null>(null);
@@ -58,7 +61,7 @@ export function HomePage() {
           if (!res.ok) throw new Error();
           const body = (await res.json()) as { record: Record; recentlyActive: number };
           if (!alive) return;
-          setRecord(body.record);
+          setRecord(shownRecord(body.record));
           setRecentlyActive(body.recentlyActive);
         })
         .catch(() => {
@@ -133,11 +136,7 @@ export function HomePage() {
     const seconds = Number(turnTimer);
     if (
       turnTimerOn &&
-      !(
-        Number.isInteger(seconds) &&
-        seconds >= MIN_TURN_TIMER_SECONDS &&
-        seconds <= MAX_TURN_TIMER_SECONDS
-      )
+      !(turnTimer !== "" && seconds >= MIN_TURN_TIMER_SECONDS && seconds <= MAX_TURN_TIMER_SECONDS)
     ) {
       setError(
         formatCopy(en.turnTimerRange, { min: MIN_TURN_TIMER_SECONDS, max: MAX_TURN_TIMER_SECONDS }),
@@ -178,228 +177,300 @@ export function HomePage() {
   const noDeck = !deck;
   return (
     <main className="page home">
-      <h1>{en.title}</h1>
-      <section className="home-deck" aria-label={en.deckSection}>
-        {decksError ? (
-          <p role="alert">{decksError}</p>
-        ) : decks === null ? (
-          <p role="status">{copy.loadingDecks}</p>
-        ) : decks.length === 0 ? (
-          <p>
-            <Link to="/decks">{en.createFirstDeck}</Link>
-            {en.createFirstDeckHint}
-          </p>
-        ) : choices.length === 0 ? (
-          <p>
-            <Link to="/decks">{en.finishADeck}</Link>
-            {en.finishADeckHint}
-          </p>
-        ) : (
-          <div className="home-row">
-            <label htmlFor="home-deck" className={`home-deck-icon f-${deck?.faction ?? "neutral"}`}>
-              <DeckIcon />
-              <span className="visually-hidden">{en.deck}</span>
-            </label>
-            <select
-              id="home-deck"
-              value={deck?.id ?? ""}
+      <h1 className="visually-hidden">{en.title}</h1>
+      <div className="home-layout">
+        <section className="panel" aria-labelledby="home-decks-title">
+          <div className="panel-head">
+            <h2 id="home-decks-title" className="panel-title">
+              {en.chooseYourDeck}
+            </h2>
+            <Link to="/decks" className="panel-link">
+              {en.myDecks}
+              <span aria-hidden="true"> →</span>
+            </Link>
+          </div>
+          {decksError ? (
+            <p role="alert">{decksError}</p>
+          ) : decks === null ? (
+            <p role="status">{copy.loadingDecks}</p>
+          ) : decks.length === 0 ? (
+            <p>
+              <Link to="/decks">{en.createFirstDeck}</Link>
+              {en.createFirstDeckHint}
+            </p>
+          ) : choices.length === 0 ? (
+            <p>
+              <Link to="/decks">{en.finishADeck}</Link>
+              {en.finishADeckHint}
+            </p>
+          ) : (
+            <DeckList
+              decks={choices}
+              selected={deck?.id ?? null}
               disabled={searching}
-              onChange={(e) => setDeckId(e.target.value)}
-            >
-              {choices.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {formatCopy(en.deckOption, {
-                    name: d.name,
-                    faction: FACTION_NAME[d.faction],
-                  })}
-                </option>
-              ))}
-            </select>
-            <Link to="/decks">{en.myDecks}</Link>
-          </div>
-        )}
-        {deck && competitiveProblem ? (
-          <p className="hint" id="competitive-reason">
-            {formatCopy(en.notCompetitive, { reason: competitiveProblem })}
-          </p>
-        ) : null}
-      </section>
+              onSelect={setDeckId}
+            />
+          )}
+          {deck && competitiveProblem ? (
+            <p className="home-note" id="competitive-reason">
+              {formatCopy(en.notCompetitive, { reason: competitiveProblem })}
+            </p>
+          ) : null}
+        </section>
 
-      <section className="home-find" aria-label={en.findAMatch}>
-        {recentlyActive !== null ? (
-          <p className="hint" data-testid="recently-active">
-            {recentlyActive === 1
-              ? en.oneRecentlyActivePlayer
-              : formatCopy(en.recentlyActivePlayers, { count: recentlyActive })}
-          </p>
-        ) : null}
-        {searching ? (
-          <div className="home-row">
-            <Searching state={search.state} />
-            <button type="button" onClick={search.cancel}>
-              {en.cancel}
-            </button>
-          </div>
-        ) : (
-          <div className="home-row">
-            <button type="button" className="primary" onClick={find} disabled={noDeck}>
-              {en.findAMatch}
-            </button>
-            <CompetitiveToggle
+        <div className="home-side">
+          <section className="panel home-find" aria-labelledby="home-find-title">
+            <div className="panel-head">
+              <h2 id="home-find-title" className="panel-title">
+                {en.matchmaking}
+              </h2>
+              {recentlyActive !== null ? (
+                <p className="recently-active" data-testid="recently-active">
+                  {recentlyActive === 1
+                    ? en.oneRecentlyActivePlayer
+                    : formatCopy(en.recentlyActivePlayers, { count: recentlyActive })}
+                </p>
+              ) : null}
+              {deck ? (
+                <p className="playing-as">
+                  {en.playingAs}
+                  <span className="playing-as-deck">{deck.name}</span>
+                  {" · "}
+                  <span className={`faction-ink f-${deck.faction}`}>
+                    {FACTION_NAME[deck.faction]}
+                  </span>
+                </p>
+              ) : null}
+            </div>
+            {searching ? (
+              <div className="home-searching">
+                <Searching state={search.state} />
+                <button type="button" onClick={search.cancel}>
+                  {en.cancel}
+                </button>
+              </div>
+            ) : (
+              <button type="button" className="primary find-match" onClick={find} disabled={noDeck}>
+                {en.findAMatch}
+              </button>
+            )}
+            <Switch
               label={en.competitiveQueue}
               checked={findCompetitive && deckCompetitive}
-              disabled={!deckCompetitive}
-              reason={!!competitiveProblem}
+              disabled={!deckCompetitive || searching}
+              describedBy={competitiveProblem ? "competitive-reason" : undefined}
               onChange={setFindCompetitive}
             />
-          </div>
-        )}
-        {search.state.status === "failed" ? <p role="alert">{search.state.message}</p> : null}
-      </section>
+            {search.state.status === "failed" ? <p role="alert">{search.state.message}</p> : null}
+          </section>
 
-      <section className="home-room" aria-labelledby="home-room-label">
-        <h2 id="home-room-label" className="home-label">
-          {en.room}
-        </h2>
-        <div className="home-row">
-          <button type="button" onClick={create} disabled={creating || noDeck}>
-            {en.create}
-          </button>
-          <CompetitiveToggle
-            label={en.competitiveRoom}
-            checked={roomCompetitive && deckCompetitive}
-            disabled={!deckCompetitive}
-            reason={!!competitiveProblem}
-            onChange={setRoomCompetitive}
-          />
-          <label className="toggle">
-            <input
-              type="checkbox"
-              checked={turnTimerOn}
-              onChange={(e) => setTurnTimerOn(e.target.checked)}
-            />
-            {en.turnTimer}
-          </label>
-          {turnTimerOn ? (
-            <span className="turn-timer-length">
-              <input
-                className="turn-timer-input"
-                type="number"
-                inputMode="numeric"
-                min={MIN_TURN_TIMER_SECONDS}
-                max={MAX_TURN_TIMER_SECONDS}
-                step={1}
-                value={turnTimer}
-                onChange={(e) => setTurnTimer(e.target.value)}
-                aria-label={en.turnTimerSeconds}
-                aria-describedby="turn-timer-range"
-              />
-              <span aria-hidden="true">{en.seconds}</span>
-              <span id="turn-timer-range" className="visually-hidden">
-                {formatCopy(en.turnTimerRange, {
-                  min: MIN_TURN_TIMER_SECONDS,
-                  max: MAX_TURN_TIMER_SECONDS,
-                })}
-              </span>
-            </span>
-          ) : null}
-          <form className="home-join" onSubmit={join}>
-            <label htmlFor="room-code" className="visually-hidden">
-              {en.roomCode}
-            </label>
-            <input
-              id="room-code"
-              className="room-code"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              placeholder={en.codePlaceholder}
-              maxLength={6}
-              size={8}
-              autoComplete="off"
-            />
-            <button type="submit" disabled={noDeck}>
-              {en.join}
-            </button>
-          </form>
-        </div>
-      </section>
-      {error ? <p role="alert">{error}</p> : null}
+          <section className="panel home-room" aria-labelledby="home-room-title">
+            <h2 id="home-room-title" className="panel-title">
+              {en.room}
+            </h2>
+            <div className="room-columns">
+              <fieldset className="room-host">
+                <legend className="home-label">{en.host}</legend>
+                <Switch
+                  label={en.competitiveRoom}
+                  visibleLabel={en.competitive}
+                  checked={roomCompetitive && deckCompetitive}
+                  disabled={!deckCompetitive}
+                  describedBy={competitiveProblem ? "competitive-reason" : undefined}
+                  onChange={setRoomCompetitive}
+                />
+                <div className="turn-timer-row">
+                  <Switch label={en.turnTimer} checked={turnTimerOn} onChange={setTurnTimerOn} />
+                  <span className="turn-timer-length">
+                    <input
+                      className="turn-timer-input"
+                      type="text"
+                      role="spinbutton"
+                      inputMode="numeric"
+                      autoComplete="off"
+                      maxLength={TURN_TIMER_DIGITS}
+                      value={turnTimer}
+                      disabled={!turnTimerOn}
+                      // Whole seconds only: no sign, decimals or exponent can be typed.
+                      onChange={(e) =>
+                        setTurnTimer(e.target.value.replace(/\D/g, "").slice(0, TURN_TIMER_DIGITS))
+                      }
+                      onKeyDown={(e) => {
+                        if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+                        e.preventDefault();
+                        const delta = e.key === "ArrowUp" ? 1 : -1;
+                        setTurnTimer((value) => stepTurnTimer(value, delta));
+                      }}
+                      aria-valuemin={MIN_TURN_TIMER_SECONDS}
+                      aria-valuemax={MAX_TURN_TIMER_SECONDS}
+                      aria-valuenow={turnTimer === "" ? undefined : Number(turnTimer)}
+                      aria-label={en.turnTimerSeconds}
+                      aria-describedby="turn-timer-range"
+                    />
+                    <span aria-hidden="true">{en.seconds}</span>
+                    <span id="turn-timer-range" className="visually-hidden">
+                      {formatCopy(en.turnTimerRange, {
+                        min: MIN_TURN_TIMER_SECONDS,
+                        max: MAX_TURN_TIMER_SECONDS,
+                      })}
+                    </span>
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="outline"
+                  onClick={create}
+                  disabled={creating || noDeck}
+                >
+                  {en.create}
+                </button>
+              </fieldset>
+              <form className="room-join" onSubmit={join}>
+                <fieldset>
+                  <legend className="home-label">{en.join}</legend>
+                  <label htmlFor="room-code" className="visually-hidden">
+                    {en.roomCode}
+                  </label>
+                  <input
+                    id="room-code"
+                    className="room-code"
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                    placeholder={en.codePlaceholder}
+                    maxLength={6}
+                    autoComplete="off"
+                  />
+                  <button type="submit" className="outline" disabled={noDeck || !code.trim()}>
+                    {en.joinRoom}
+                  </button>
+                </fieldset>
+              </form>
+            </div>
+            {error ? <p role="alert">{error}</p> : null}
+          </section>
 
-      {account ? (
-        <section aria-label={en.record}>
-          <h2>{en.record}</h2>
-          {record ? (
-            <dl className="home-record" data-testid="record">
-              {(["wins", "losses", "draws", "disconnectWins", "disconnectLosses"] as const).map(
-                (key) => (
-                  <div key={key}>
-                    <dt>{en[key]}</dt>
-                    <dd data-testid={`record-${key}`}>{record[key]}</dd>
-                  </div>
-                ),
+          {account ? (
+            <section className="panel" aria-labelledby="home-record-title">
+              <div className="panel-head">
+                <h2 id="home-record-title" className="panel-title">
+                  {en.record}
+                </h2>
+                {record?.winRate != null ? (
+                  <p className="win-rate" data-testid="win-rate">
+                    {en.winRate}
+                    <span className="win-rate-value">
+                      {formatCopy(en.percent, { percent: record.winRate })}
+                    </span>
+                  </p>
+                ) : null}
+              </div>
+              {record ? (
+                <RecordTiles record={record} />
+              ) : (
+                <p role={recordError ? "alert" : "status"}>
+                  {recordError ? en.recordError : en.loadingRecord}
+                </p>
               )}
-            </dl>
-          ) : (
-            <p role={recordError ? "alert" : "status"}>
-              {recordError ? en.recordError : en.loadingRecord}
-            </p>
-          )}
-        </section>
-      ) : null}
+            </section>
+          ) : null}
+        </div>
+      </div>
     </main>
   );
 }
 
-/** A stack of card backs; the top one takes the selected Deck's Faction colour (`--tint`). */
-function DeckIcon() {
+/**
+ * The Valid Decks as one radio group, each in its Faction's colour. A radio is named by its
+ * Deck's name and described by its Faction, card count and whether it is a Competitive Deck.
+ */
+function DeckList(props: {
+  decks: readonly Deck[];
+  selected: string | null;
+  disabled: boolean;
+  onSelect: (id: string) => void;
+}) {
   return (
-    <svg viewBox="0 0 34 32" width="36" height="34" aria-hidden="true" focusable="false">
-      {/* Fanned out from the bottom-left corner, so the cards beneath show to the right. */}
-      <rect
-        className="back"
-        x="4"
-        y="6"
-        width="16"
-        height="23"
-        rx="2.5"
-        transform="rotate(24 5 29)"
-      />
-      <rect
-        className="back"
-        x="4"
-        y="6"
-        width="16"
-        height="23"
-        rx="2.5"
-        transform="rotate(12 5 29)"
-      />
-      <rect className="top" x="4" y="6" width="16" height="23" rx="2.5" />
-      <rect className="top-inner" x="7" y="9" width="10" height="17" rx="1.5" />
-    </svg>
+    <div className="deck-options" role="radiogroup" aria-labelledby="home-decks-title">
+      {props.decks.map((d) => {
+        const id = `home-deck-${d.id}`;
+        const competitive = d.problems.competitive.length === 0;
+        const faction = FACTION_NAME[d.faction];
+        return (
+          <label key={d.id} className={`deck-option f-${d.faction}`}>
+            <input
+              type="radio"
+              name="home-deck"
+              value={d.id}
+              checked={d.id === props.selected}
+              disabled={props.disabled}
+              onChange={() => props.onSelect(d.id)}
+              aria-labelledby={`${id}-name`}
+              aria-describedby={competitive ? `${id}-about ${id}-badge` : `${id}-about`}
+            />
+            <span className="deck-tile" aria-hidden="true">
+              <span className="deck-tile-face">
+                <FactionIcon faction={d.faction} />
+              </span>
+            </span>
+            <span className="deck-option-text">
+              <span className="deck-option-name" id={`${id}-name`}>
+                {d.name}
+              </span>
+              <span className="deck-option-about" id={`${id}-about`}>
+                <span className={`faction-ink f-${d.faction}`}>{faction}</span>
+                {" · "}
+                {formatCopy(en.cardCount, { count: d.cards.length })}
+              </span>
+            </span>
+            {competitive ? (
+              <span className="deck-badge" id={`${id}-badge`}>
+                {en.competitive}
+              </span>
+            ) : null}
+          </label>
+        );
+      })}
+    </div>
   );
 }
 
-/** A Competitive toggle, off and disabled unless the selected Deck is a Competitive Deck. */
-function CompetitiveToggle(props: {
+/** A checkbox shown as a switch. `visibleLabel` replaces `label` on screen only. */
+function Switch(props: {
   label: string;
+  visibleLabel?: string;
   checked: boolean;
-  disabled: boolean;
-  /** The line saying why the selected Deck is not a Competitive Deck is shown. */
-  reason: boolean;
+  disabled?: boolean;
+  describedBy?: string;
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <label className="toggle">
+    <label className="toggle-switch">
       <input
         type="checkbox"
-        aria-label={props.label}
+        role="switch"
+        aria-label={props.visibleLabel ? props.label : undefined}
+        aria-checked={props.checked}
         checked={props.checked}
         disabled={props.disabled}
-        aria-describedby={props.reason ? "competitive-reason" : undefined}
+        aria-describedby={props.describedBy}
         onChange={(e) => props.onChange(e.target.checked)}
       />
-      {en.competitive}
+      {props.visibleLabel ?? props.label}
     </label>
+  );
+}
+
+/** Wins, Losses and Draws, Disconnect Wins and Losses included (#127). */
+function RecordTiles({ record }: { record: ShownRecord }) {
+  return (
+    <dl className="home-record" data-testid="record">
+      {(["wins", "losses", "draws"] as const).map((key) => (
+        <div key={key}>
+          <dt>{en[key]}</dt>
+          <dd data-testid={`record-${key}`}>{record[key]}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -412,11 +483,11 @@ function Searching({ state }: { state: SearchState }) {
   }, []);
   const seconds = state.status === "searching" ? searchSeconds(state, now) : 0;
   return (
-    <>
-      <span role="status">{en.searching}</span>
+    <p className="searching">
+      <span role="status">{en.searching}</span>{" "}
       <span className="search-time" data-testid="search-time">
         {clock(seconds)}
       </span>
-    </>
+    </p>
   );
 }

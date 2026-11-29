@@ -82,6 +82,10 @@ export async function roundResultShown(page: Page): Promise<boolean> {
 export function uniqueName(prefix: string): string {
   return `${prefix}_${Math.random().toString(36).slice(2, 10)}`;
 }
+
+export async function chooseDeck(page: Page, name: string): Promise<void> {
+  await page.getByRole("radio", { name, exact: true }).check();
+}
 const installed = new WeakSet<Page>();
 export async function installClerkFixture(page: Page) {
   if (installed.has(page)) return;

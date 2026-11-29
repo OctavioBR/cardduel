@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { keepHand, signUpFromSignIn, signUpVia, uniqueName } from "./board";
+import { chooseDeck, keepHand, signUpFromSignIn, signUpVia, uniqueName } from "./board";
 
 test("new players take Seats with their seeded Starter Decks and start a Match", async ({
   browser,
@@ -8,7 +8,7 @@ test("new players take Seats with their seeded Starter Decks and start a Match",
   const bob = await (await browser.newContext()).newPage();
 
   await signUpVia(alice, uniqueName("alice"));
-  await alice.getByLabel("Deck", { exact: true }).selectOption({ label: "Swarm Starter · Swarm" });
+  await chooseDeck(alice, "Swarm Starter");
   await alice.getByRole("button", { name: "Create Room" }).click();
   await expect(alice).toHaveURL(/\/r\/[2-9A-Z]{6}$/);
   const code = alice.url().split("/").pop() ?? "";
@@ -16,9 +16,9 @@ test("new players take Seats with their seeded Starter Decks and start a Match",
   await expect(alice.getByText("You chose Swarm Starter", { exact: false })).toBeVisible();
 
   await signUpVia(bob, uniqueName("bob"));
-  await bob.getByLabel("Deck", { exact: true }).selectOption({ label: "Court Starter · Court" });
+  await chooseDeck(bob, "Court Starter");
   await bob.getByLabel("Room code").fill(code.toLowerCase());
-  await bob.getByRole("button", { name: "Join" }).click();
+  await bob.getByRole("button", { name: "Join Room" }).click();
   await expect(bob).toHaveURL(new RegExp(`/r/${code}$`));
 
   await expect(alice.getByTestId("board")).toBeVisible();
@@ -34,7 +34,7 @@ test("a third player sees Room full", async ({ browser }) => {
   );
   const [first, second, third] = pages as [Page, Page, Page];
   await signUpVia(first, uniqueName("first"));
-  await first.getByLabel("Deck", { exact: true }).selectOption({ label: "Swarm Starter · Swarm" });
+  await chooseDeck(first, "Swarm Starter");
   await first.getByRole("button", { name: "Create Room" }).click();
   await expect(first).toHaveURL(/\/r\/[2-9A-Z]{6}$/);
   await expect(first.getByText("You chose Swarm Starter", { exact: false })).toBeVisible();
@@ -54,7 +54,7 @@ test("a signed-out player opens a Room link, is sent to sign in, signs up and la
 }) => {
   const host = await (await browser.newContext()).newPage();
   await signUpVia(host, uniqueName("host"));
-  await host.getByLabel("Deck", { exact: true }).selectOption({ label: "Swarm Starter · Swarm" });
+  await chooseDeck(host, "Swarm Starter");
   await host.getByRole("button", { name: "Create Room" }).click();
   await expect(host).toHaveURL(/\/r\/[2-9A-Z]{6}$/);
   await expect(host.getByText("You chose Swarm Starter", { exact: false })).toBeVisible();
@@ -87,7 +87,7 @@ test("Rematch offer, acceptance with last Deck selected, and leaving decline", a
   const alice = await (await browser.newContext()).newPage();
   const bob = await (await browser.newContext()).newPage();
   await signUpVia(alice, uniqueName("rematcha"));
-  await alice.getByLabel("Deck", { exact: true }).selectOption({ label: "Swarm Starter · Swarm" });
+  await chooseDeck(alice, "Swarm Starter");
   await alice.getByRole("button", { name: "Create Room" }).click();
   await expect(alice).toHaveURL(/\/r\/[2-9A-Z]{6}$/);
   const url = alice.url();

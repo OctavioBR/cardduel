@@ -1,16 +1,17 @@
 import { expect, type Page, test } from "@playwright/test";
-import { keepHand, saveCompetitiveDeck, signUpVia, uniqueName } from "./board";
+import { chooseDeck, keepHand, saveCompetitiveDeck, signUpVia, uniqueName } from "./board";
 
-/** Selects one of the player's seeded Starter Decks (or a saved "Competitive" Deck) on Home. */
+/**
+ * Selects one of the player's seeded Starter Decks (or a saved "Competitive" Deck) on Home and returns its ID.
+ */
 async function starter(
   page: Page,
   faction: "swarm" | "court",
   kind: "Starter" | "Competitive" = "Starter",
 ): Promise<string> {
-  const picker = page.getByLabel("Deck", { exact: true });
-  const name = faction === "swarm" ? "Swarm" : "Court";
-  await picker.selectOption({ label: `${name} ${kind} · ${name}` });
-  return picker.inputValue();
+  const name = `${faction === "swarm" ? "Swarm" : "Court"} ${kind}`;
+  await chooseDeck(page, name);
+  return page.getByRole("radio", { name, exact: true }).inputValue();
 }
 
 for (const competitive of [false, true]) {
@@ -28,8 +29,12 @@ for (const competitive of [false, true]) {
       await expect(host.getByTestId("record-wins")).toHaveText("0");
       await expect(host.getByTestId("record-losses")).toHaveText("0");
       await expect(host.getByTestId("record-draws")).toHaveText("0");
-      await expect(host.getByTestId("record-disconnectWins")).toHaveText("0");
-      await expect(host.getByTestId("record-disconnectLosses")).toHaveText("0");
+      await expect(host.getByTestId("record").getByRole("term")).toHaveText([
+        "Wins",
+        "Losses",
+        "Draws",
+      ]);
+      await expect(host.getByTestId("win-rate")).toHaveCount(0);
       // The viewer always counts among the Recently Active Players (#119).
       await expect(host.getByTestId("recently-active")).toHaveText(
         /^\d+ recently active players?$/,
@@ -43,7 +48,8 @@ for (const competitive of [false, true]) {
       const kind = competitive ? "Competitive" : "Starter";
       if (competitive) await saveCompetitiveDeck(host, "swarm");
       await starter(host, "swarm", kind);
-      await expect(host.getByLabel("Deck", { exact: true })).toHaveValue(/.+/);
+      await expect(host.getByRole("radio", { name: `Swarm ${kind}`, exact: true })).toBeChecked();
+      await expect(host.getByText(`Playing as Swarm ${kind} · Swarm`)).toBeVisible();
       await host.getByLabel("Competitive Room").setChecked(competitive);
       await host.getByRole("button", { name: "Create Room" }).click();
       await expect(host).toHaveURL(/\/r\/[2-9A-Z]{6}$/);
@@ -61,8 +67,10 @@ for (const competitive of [false, true]) {
       await signUpVia(guest, uniqueName("guest"));
       if (competitive) await saveCompetitiveDeck(guest, "court");
       await starter(guest, "court", kind);
+      // Join Room waits for a Room code.
+      await expect(guest.getByRole("button", { name: "Join Room" })).toBeDisabled();
       await guest.getByLabel("Room code").fill(code.toLowerCase());
-      await guest.getByRole("button", { name: "Join", exact: true }).click();
+      await guest.getByRole("button", { name: "Join Room" }).click();
       await expect(guest).toHaveURL(url);
       // Joining from Home seats the guest with the Home Deck, so the Match starts.
       await expect(host.getByTestId("board")).toBeVisible();
@@ -116,25 +124,29 @@ test("Competitive toggles turn off and stay off while the Deck is not a Competit
   expect(heavy.status()).toBe(201);
   await page.reload();
 
-  const picker = page.getByLabel("Deck", { exact: true });
+  const heavyDeck = page.getByRole("radio", { name: "Heavy Court", exact: true });
+  const competitiveDeck = page.getByRole("radio", { name: "Court Competitive", exact: true });
   const queue = page.getByLabel("Competitive Queue");
   const room = page.getByLabel("Competitive Room");
   // The most recently edited Deck is selected by default.
-  await expect(picker.locator("option:checked")).toHaveText("Heavy Court · Court");
+  await expect(heavyDeck).toBeChecked();
   await expect(queue).toBeDisabled();
   await expect(room).toBeDisabled();
   await expect(page.getByText(/Not a Competitive Deck: .*at most 5 Special Cards/)).toBeVisible();
+  // Only a Competitive Deck says so.
+  await expect(competitiveDeck).toHaveAccessibleDescription(/^Court · \d+ cards Competitive$/);
+  await expect(heavyDeck).toHaveAccessibleDescription(/^Court · \d+ cards$/);
 
-  await picker.selectOption({ label: "Court Competitive · Court" });
+  await competitiveDeck.check();
   await queue.check();
   await room.check();
-  await picker.selectOption({ label: "Heavy Court · Court" });
+  await heavyDeck.check();
   await expect(queue).not.toBeChecked();
   await expect(room).not.toBeChecked();
   await expect(queue).toBeDisabled();
   await expect(room).toBeDisabled();
   // Back on a Competitive Deck, the toggles are available again but start off.
-  await picker.selectOption({ label: "Court Competitive · Court" });
+  await competitiveDeck.check();
   await expect(queue).toBeEnabled();
   await expect(queue).not.toBeChecked();
   await expect(room).not.toBeChecked();
@@ -185,8 +197,40 @@ test("Find a Match pairs two players into a Matched Room with a Turn Timer", asy
 test("Create Room with a Turn Timer shows it in the lobby", async ({ page }) => {
   await signUpVia(page, uniqueName("timer"));
   await starter(page, "swarm");
+  const seconds = page.getByLabel("Turn Timer length in seconds");
+  // The length stays in view, disabled while the Turn Timer is off.
+  await expect(seconds).toBeVisible();
+  await expect(seconds).toBeDisabled();
   await page.getByLabel("Turn Timer", { exact: true }).check();
-  await page.getByLabel("Turn Timer length in seconds").fill("20");
+  await expect(seconds).toBeEnabled();
+  // Whole seconds only, at most three digits.
+  await seconds.clear();
+  await seconds.pressSequentially("-1.5e9999");
+  await expect(seconds).toHaveValue("159");
+  // Up and Down step a second at a time, within 30–600 seconds.
+  await seconds.press("ArrowUp");
+  await expect(seconds).toHaveValue("160");
+  await seconds.press("ArrowDown");
+  await seconds.press("ArrowDown");
+  await expect(seconds).toHaveValue("158");
+  await seconds.fill("599");
+  await seconds.press("ArrowUp");
+  await seconds.press("ArrowUp");
+  await expect(seconds).toHaveValue("600");
+  await seconds.fill("31");
+  await seconds.press("ArrowDown");
+  await seconds.press("ArrowDown");
+  await expect(seconds).toHaveValue("30");
+  await seconds.fill("999");
+  await seconds.press("ArrowDown");
+  await expect(seconds).toHaveValue("600");
+  await seconds.fill("5");
+  await seconds.press("ArrowUp");
+  await expect(seconds).toHaveValue("30");
+  await seconds.clear();
+  await seconds.press("ArrowDown");
+  await expect(seconds).toHaveValue("30");
+  await seconds.fill("20");
   await page.getByRole("button", { name: "Create Room" }).click();
   await expect(page.getByRole("alert")).toHaveText("A Turn Timer lasts from 30 to 600 seconds.");
   await page.getByLabel("Turn Timer length in seconds").fill("45");
@@ -209,8 +253,7 @@ test("Home refreshes Records after a Forfeit", async ({ browser }) => {
     await expect(alice).toHaveURL(/\/r\/[2-9A-Z]{6}$/);
     await bob.reload();
     const bobDefault = await bob
-      .getByLabel("Deck", { exact: true })
-      .locator("option:checked")
+      .locator(".deck-option:has(input:checked) .deck-option-name")
       .textContent();
     await bob.goto(alice.url());
     // Opening a shared link keeps the Room's Deck picker, with the default Deck preselected.

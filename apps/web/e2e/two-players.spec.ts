@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import {
   actionCount,
+  chooseDeck,
   isMyTurn,
   keepForRound,
   matchOver,
@@ -136,9 +137,7 @@ test("two players: Decks, Competitive Room, Redraw, Scorch, Medic, Match end and
 
     await alice.goto("/");
     await alice.getByLabel("Competitive Room").check();
-    await alice
-      .getByLabel("Deck", { exact: true })
-      .selectOption({ label: "Swarm Competitive · Swarm" });
+    await chooseDeck(alice, "Swarm Competitive");
     await alice.getByRole("button", { name: "Create Room" }).click();
     await expect(alice).toHaveURL(/\/r\/[2-9A-Z]{6}$/);
     const url = alice.url();

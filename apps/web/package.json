@@ -16,6 +16,7 @@
     "@card-duel/engine": "workspace:*",
     "@card-duel/strings": "workspace:*",
     "@clerk/react": "^6.18.9",
+    "@fontsource-variable/cinzel": "5.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-router": "8.5.1"
