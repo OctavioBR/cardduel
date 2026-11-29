@@ -30,6 +30,12 @@ export interface HomeEntry {
 /** A Turn Timer length has at most three digits: the longest is 600 seconds. */
 const TURN_TIMER_DIGITS = String(MAX_TURN_TIMER_SECONDS).length;
 
+function stepTurnTimer(value: string, delta: 1 | -1): string {
+  if (value === "") return String(MIN_TURN_TIMER_SECONDS);
+  const seconds = Math.min(MAX_TURN_TIMER_SECONDS, Number(value) + delta);
+  return String(Math.max(MIN_TURN_TIMER_SECONDS, seconds));
+}
+
 /**
  * Home (#127): the Deck list on one side; Matchmaking, the Room (Host or Join) and the Record
  * on the other. The two sides stack on narrow screens, Deck list first. The selected Deck is
@@ -278,6 +284,7 @@ export function HomePage() {
                     <input
                       className="turn-timer-input"
                       type="text"
+                      role="spinbutton"
                       inputMode="numeric"
                       autoComplete="off"
                       maxLength={TURN_TIMER_DIGITS}
@@ -287,6 +294,15 @@ export function HomePage() {
                       onChange={(e) =>
                         setTurnTimer(e.target.value.replace(/\D/g, "").slice(0, TURN_TIMER_DIGITS))
                       }
+                      onKeyDown={(e) => {
+                        if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+                        e.preventDefault();
+                        const delta = e.key === "ArrowUp" ? 1 : -1;
+                        setTurnTimer((value) => stepTurnTimer(value, delta));
+                      }}
+                      aria-valuemin={MIN_TURN_TIMER_SECONDS}
+                      aria-valuemax={MAX_TURN_TIMER_SECONDS}
+                      aria-valuenow={turnTimer === "" ? undefined : Number(turnTimer)}
                       aria-label={en.turnTimerSeconds}
                       aria-describedby="turn-timer-range"
                     />
