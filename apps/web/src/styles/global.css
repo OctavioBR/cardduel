@@ -847,6 +847,14 @@ button.outline:hover:not(:disabled) {
   color: #111;
   font-weight: 700;
 }
+.faction-ability {
+  max-width: 36rem;
+  margin: 0 0 1rem;
+  color: var(--cd-muted);
+}
+.faction-ability strong {
+  color: var(--cd-text);
+}
 .deck-actions {
   display: flex;
   flex-wrap: wrap;

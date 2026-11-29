@@ -3,11 +3,11 @@ import { formatCopy } from "@card-duel/strings";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { FactionIcon } from "../cards/FactionIcon";
-import { FACTION_NAME, FACTIONS } from "../cards/factions";
+import { FACTION_ABILITY, FACTION_NAME, FACTIONS } from "../cards/factions";
 import { type Deck, deckApi } from "../decks/api";
 import copy from "../strings/en.json";
 
-/** Your Decks, by Faction tab, with New Deck and Copy a Starter Deck. */
+/** Your Decks, by Faction tab, with the Faction's ability, New Deck and Copy a Starter Deck. */
 export function DecksPage() {
   const navigate = useNavigate();
   const [faction, setFaction] = useState<FactionId>("swarm");
@@ -55,6 +55,10 @@ export function DecksPage() {
           ))}
         </div>
         <div className="decks-main">
+          <p className="faction-ability" data-testid="faction-ability">
+            <strong>{copy.factionAbility}</strong>
+            {FACTION_ABILITY[faction]}
+          </p>
           <div className="deck-actions">
             <button
               type="button"
