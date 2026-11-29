@@ -8,6 +8,7 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 
 import { useAuth } from "../auth/AuthContext";
+import { FactionIcon } from "../cards/FactionIcon";
 import { FACTION_NAME } from "../cards/factions";
 import { type Deck, deckApi } from "../decks/api";
 import { defaultDeck, seatableDecks } from "../decks/default-deck";
@@ -407,7 +408,9 @@ function DeckList(props: {
               aria-describedby={competitive ? `${id}-about ${id}-badge` : `${id}-about`}
             />
             <span className="deck-tile" aria-hidden="true">
-              <span className="deck-tile-face">{faction.charAt(0)}</span>
+              <span className="deck-tile-face">
+                <FactionIcon faction={d.faction} />
+              </span>
             </span>
             <span className="deck-option-text">
               <span className="deck-option-name" id={`${id}-name`}>

@@ -42,9 +42,6 @@ function AccountMenu() {
   if (!account) return null;
   return (
     <div className="account-menu" ref={ref}>
-      <Link to="/decks" className="nav-link">
-        {copy.myDecks}
-      </Link>
       <button
         type="button"
         className={account.displayName ? "account-button" : undefined}

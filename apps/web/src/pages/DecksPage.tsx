@@ -2,6 +2,7 @@ import type { FactionId } from "@card-duel/engine";
 import { formatCopy } from "@card-duel/strings";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { FactionIcon } from "../cards/FactionIcon";
 import { FACTION_NAME, FACTIONS } from "../cards/factions";
 import { type Deck, deckApi } from "../decks/api";
 import copy from "../strings/en.json";
@@ -48,6 +49,7 @@ export function DecksPage() {
               className={`tab f-${f}`}
               onClick={() => setFaction(f)}
             >
+              <FactionIcon faction={f} />
               {FACTION_NAME[f]}
             </button>
           ))}
