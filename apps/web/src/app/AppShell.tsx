@@ -47,10 +47,16 @@ function AccountMenu() {
       </Link>
       <button
         type="button"
+        className={account.displayName ? "account-button" : undefined}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
+        {account.displayName ? (
+          <span className="avatar" aria-hidden="true">
+            {Array.from(account.displayName)[0]?.toUpperCase()}
+          </span>
+        ) : null}
         {account.displayName ?? copy.accountSettings}
       </button>
       {open ? (

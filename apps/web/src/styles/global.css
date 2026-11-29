@@ -30,11 +30,6 @@ body {
   background: var(--cd-panel);
   color: var(--cd-text);
 }
-/* A Room code shows uppercase and spaced out, whatever case is typed. */
-.page input.room-code {
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
 
 button {
   font: inherit;
@@ -199,9 +194,31 @@ button:disabled {
 }
 .brand {
   color: var(--cd-text);
-  font-weight: 800;
+  font-family: var(--cd-display);
+  font-weight: 700;
+  letter-spacing: 0.12em;
   text-decoration: none;
+  text-transform: uppercase;
   font-size: 1.15rem;
+}
+/* The account button: the Display name's initial beside it, in a pill (#127). */
+.account-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.85rem 0.3rem 0.3rem;
+  border-radius: 999px;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--cd-text);
+  color: #111;
+  font-size: 0.8rem;
+  font-weight: 800;
 }
 .account-menu {
   position: relative;
@@ -267,120 +284,501 @@ button.link {
   text-decoration: underline;
 }
 
-/* Home (#108): one compact row per control group. Rows wrap on narrow screens. */
-.home section {
-  margin-block: 1.25rem;
+/* Home (#127): the Deck list beside Matchmaking, the Room and the Record. Below 64rem the
+   two sides stack, Deck list first. */
+.page.home {
+  max-width: 72rem;
 }
+.home-layout {
+  display: grid;
+  gap: 1.5rem;
+  align-items: start;
+}
+@media (min-width: 64rem) {
+  .home-layout {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+}
+.home-side {
+  display: grid;
+  gap: 1.5rem;
+  min-width: 0;
+}
+.panel {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--cd-line);
+  border-radius: 0.75rem;
+  background: var(--cd-panel);
+}
+@media (min-width: 40rem) {
+  .panel {
+    padding: 1.5rem;
+  }
+}
+.panel p {
+  margin: 0;
+}
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+.panel-title {
+  margin: 0;
+  font-family: var(--cd-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.panel-link {
+  color: var(--cd-text);
+  font-size: 0.9rem;
+}
+.home-label {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cd-muted);
+}
+.home-note {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--cd-warning) 40%, transparent);
+  border-radius: var(--cd-radius);
+  background: color-mix(in srgb, var(--cd-warning) 10%, transparent);
+  font-size: 0.8rem;
+}
+.home .hint {
+  font-size: 0.8rem;
+}
+
+/* A Faction's colour: --tint fills, --ink is text and lines. */
+.faction-ink,
+.deck-option {
+  --tint: var(--cd-neutral);
+  --ink: var(--cd-muted);
+}
+:is(.faction-ink, .deck-option).f-swarm {
+  --tint: var(--cd-swarm);
+  --ink: var(--cd-swarm-ink);
+}
+:is(.faction-ink, .deck-option).f-court {
+  --tint: var(--cd-court);
+  --ink: var(--cd-court-ink);
+}
+:is(.faction-ink, .deck-option).f-kingdom {
+  --tint: var(--cd-kingdom);
+  --ink: var(--cd-kingdom-ink);
+}
+:is(.faction-ink, .deck-option).f-vikings {
+  --tint: var(--cd-vikings);
+  --ink: var(--cd-vikings-ink);
+}
+:is(.faction-ink, .deck-option).f-elves {
+  --tint: var(--cd-elves);
+  --ink: var(--cd-elves-ink);
+}
+.faction-ink {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* One radio per Deck. The radio covers its whole row, unseen, so the row is the control. */
+.deck-options {
+  display: grid;
+  gap: 0.75rem;
+}
+.deck-option {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 30%, var(--cd-line));
+  border-radius: 0.5rem;
+  background: var(--cd-bg);
+  cursor: pointer;
+  transition:
+    border-color 150ms,
+    background-color 150ms,
+    box-shadow 150ms;
+}
+@media (min-width: 40rem) {
+  .deck-option {
+    gap: 1rem;
+  }
+}
+.deck-option > input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.deck-option:hover {
+  border-color: var(--ink);
+}
+.deck-option:has(input:checked) {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--tint) 14%, var(--cd-panel));
+  box-shadow: 0 0 24px -8px var(--ink);
+}
+.deck-option:has(input:focus-visible) {
+  outline: 3px solid var(--cd-focus);
+  outline-offset: 2px;
+}
+.deck-option:has(input:disabled) {
+  cursor: default;
+}
+.deck-option:has(input:disabled:not(:checked)) {
+  opacity: 0.5;
+}
+/* The Faction's initial on a card, with a second card fanned out behind it. */
+.deck-tile {
+  position: relative;
+  width: 2.75rem;
+  aspect-ratio: 3 / 4;
+  margin-inline-end: 0.375rem;
+}
+.deck-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--ink);
+  border-radius: 0.375rem;
+  background: var(--cd-card-2);
+  opacity: 0.6;
+  transform: translateX(0.375rem) rotate(6deg);
+}
+.deck-tile-face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--ink);
+  border-radius: 0.375rem;
+  background: color-mix(in srgb, var(--tint) 40%, #0d0e11);
+  color: var(--ink);
+  font-family: var(--cd-display);
+  font-size: 1.15rem;
+  font-weight: 900;
+}
+.deck-option-text {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.deck-option-name {
+  overflow: hidden;
+  font-family: var(--cd-display);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.deck-option-about {
+  font-size: 0.8rem;
+  color: var(--cd-muted);
+}
+.deck-badge {
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cd-raised) 14%, transparent);
+  color: var(--cd-raised);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+/* On phones the badge moves under the Deck's name, which keeps the row's full width. */
+@media (max-width: 30rem) {
+  .deck-option {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 0.35rem;
+  }
+  .deck-option:has(.deck-badge) .deck-tile {
+    grid-row: span 2;
+  }
+  .deck-option:has(.deck-badge) .deck-option-text {
+    align-self: end;
+  }
+  .deck-badge {
+    justify-self: start;
+    align-self: start;
+  }
+}
+
+/* Matchmaking */
+.recently-active {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--cd-muted);
+}
+.recently-active::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--cd-raised);
+}
+.playing-as {
+  flex-basis: 100%;
+  overflow: hidden;
+  font-size: 0.9rem;
+  color: var(--cd-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.playing-as-deck {
+  color: var(--cd-text);
+}
+button.find-match {
+  width: 100%;
+  min-height: 3.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  font-family: var(--cd-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  box-shadow: 0 0 28px -10px var(--cd-text);
+}
+button.find-match:hover:not(:disabled) {
+  background: #fff;
+}
+.home-searching {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  min-height: 3.75rem;
+  box-sizing: border-box;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border: 1px solid var(--cd-line);
+  border-radius: 0.5rem;
+  background: var(--cd-bg);
+}
+.search-time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A checkbox drawn as a switch: the thumb is a radial gradient that slides across. */
+.toggle-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: fit-content;
+  font-size: 0.9rem;
+  color: var(--cd-muted);
+  cursor: pointer;
+}
+.toggle-switch:hover:not(:has(input:disabled)) {
+  color: var(--cd-text);
+}
+.toggle-switch:has(input:disabled) {
+  cursor: default;
+  opacity: 0.5;
+}
+.toggle-switch > input {
+  flex: none;
+  box-sizing: border-box;
+  width: 2.25rem;
+  height: 1.25rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--cd-line);
+  border-radius: 999px;
+  appearance: none;
+  background:
+    radial-gradient(circle closest-side, var(--cd-muted) 70%, transparent 76%) 0 50% / 1.125rem
+    1.125rem no-repeat var(--cd-card);
+  cursor: inherit;
+  transition:
+    background-position 150ms,
+    background-color 150ms;
+}
+.toggle-switch > input:checked {
+  border-color: var(--cd-text);
+  background-color: var(--cd-text);
+  background-image: radial-gradient(circle closest-side, var(--cd-bg) 70%, transparent 76%);
+  background-position: 100% 50%;
+}
+
+/* Room: Host and Join side by side when the panel is wide enough, else stacked. */
+.home-room {
+  container-type: inline-size;
+}
+.room-columns {
+  display: grid;
+  gap: 1.25rem;
+}
+.page form.room-join {
+  display: block;
+}
+.room-host,
+.room-join fieldset {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.room-host legend,
+.room-join legend {
+  margin-bottom: 0.75rem;
+  padding: 0;
+}
+/* Join is one column as wide as the Room code: below Host on the narrowest phones, beside it
+   on wide panels. In between, below Host, the Room code and Join Room share a row. */
+.room-join fieldset {
+  grid-template-columns: auto;
+  justify-content: start;
+}
+@container (min-width: 20rem) {
+  .room-join fieldset {
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-content: stretch;
+  }
+}
+@container (min-width: 26rem) {
+  .room-columns {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .page form.room-join {
+    padding-inline-start: 1.25rem;
+    border-inline-start: 1px solid var(--cd-line);
+  }
+  .room-join fieldset {
+    grid-template-columns: auto;
+  }
+}
+.turn-timer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+.turn-timer-length {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--cd-muted);
+}
+/* Room for the three digits of the longest Turn Timer, 600 seconds. */
+.page input.turn-timer-input {
+  box-sizing: content-box;
+  width: 3.3ch;
+  padding: 0.3rem 0.5rem;
+  font-family: var(--cd-display);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.page input.turn-timer-input:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+/* Room for six of the widest capitals (W) of a Room code, shown uppercase and spaced out. The
+   indent balances the spacing after the last character, so the code stays centred. */
+.page input.room-code {
+  box-sizing: content-box;
+  width: calc(6 * 1.4em);
+  padding: 0.5rem 0.75rem;
+  font-family: var(--cd-display);
+  letter-spacing: 0.3em;
+  text-align: center;
+  text-indent: 0.3em;
+  text-transform: uppercase;
+}
+button.outline {
+  border-color: var(--cd-text);
+  background: transparent;
+  font-family: var(--cd-display);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+button.outline:hover:not(:disabled) {
+  background: rgb(243 244 246 / 0.08);
+}
+
+/* Record */
+.win-rate {
+  font-size: 0.9rem;
+  color: var(--cd-muted);
+}
+.win-rate-value {
+  font-family: var(--cd-display);
+  font-weight: 700;
+  color: var(--cd-text);
+}
+.home-record {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+/* The number above its name; the name still comes first for screen readers. */
+.home-record div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 0.15rem;
+  min-width: 0;
+  padding: 0.75rem 0.5rem;
+  border: 1px solid var(--cd-line);
+  border-radius: 0.5rem;
+  background: var(--cd-bg);
+}
+.home-record dt {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  color: var(--cd-muted);
+}
+.home-record dd {
+  margin: 0;
+  font-family: var(--cd-display);
+  font-size: 1.5rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The Room lobby's action row. */
 .home-row {
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem 0.75rem;
   align-items: center;
 }
-.home-row select {
-  font: inherit;
-  min-width: 0;
-  max-width: 100%;
-  padding: 0.5rem 0.75rem;
-  border-radius: var(--cd-radius);
-  border: 1px solid var(--cd-line);
-  background: var(--cd-panel);
-  color: var(--cd-text);
-}
-/* The Deck picker's label: a stack of card backs, the top one in the selected Deck's Faction. */
-.home-deck-icon {
-  --tint: var(--cd-neutral);
-  display: inline-flex;
-}
-.home-deck-icon.f-swarm {
-  --tint: var(--cd-swarm);
-}
-.home-deck-icon.f-court {
-  --tint: var(--cd-court);
-}
-.home-deck-icon.f-kingdom {
-  --tint: var(--cd-kingdom);
-}
-.home-deck-icon.f-vikings {
-  --tint: var(--cd-vikings);
-}
-.home-deck-icon.f-elves {
-  --tint: var(--cd-elves);
-}
-.home-deck-icon svg {
-  display: block;
-  overflow: visible;
-}
-.home-deck-icon .back {
-  fill: var(--cd-card-2);
-  stroke: var(--cd-muted);
-}
-.home-deck-icon .top {
-  fill: var(--tint);
-  stroke: var(--cd-court-ink);
-  stroke-width: 1;
-  transition: fill 150ms;
-}
-.home-deck-icon .top-inner {
-  fill: none;
-  stroke: rgb(255 255 255 / 0.35);
-}
+
 @media (prefers-reduced-motion: reduce) {
-  .home-deck-icon .top {
+  .deck-option,
+  .toggle-switch > input {
     transition: none;
   }
-}
-.home-label {
-  margin: 0 0 0.4rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--cd-muted);
-}
-.home .hint {
-  margin-top: 0.4rem;
-}
-.home .toggle {
-  display: inline-flex;
-  gap: 0.35rem;
-  align-items: center;
-}
-.home .toggle:has(input:disabled) {
-  color: var(--cd-muted);
-}
-.home .turn-timer-length {
-  display: inline-flex;
-  gap: 0.35rem;
-  align-items: center;
-}
-input.turn-timer-input {
-  width: 5.5rem;
-}
-.page form.home-join {
-  margin-inline-start: auto;
-  flex-wrap: nowrap;
-}
-.search-time {
-  font-variant-numeric: tabular-nums;
-}
-.home-record {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-.home-record div {
-  background: var(--cd-panel);
-  border-radius: var(--cd-radius);
-  padding: 0.75rem;
-}
-.home-record dt {
-  color: var(--cd-muted);
-}
-.home-record dd {
-  margin: 0.25rem 0 0;
-  font-size: 1.5rem;
-  font-weight: 700;
 }
 
 /* Decks and the Deck builder (#46) */
