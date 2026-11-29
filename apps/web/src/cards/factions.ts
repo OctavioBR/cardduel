@@ -11,3 +11,11 @@ export const FACTION_NAME: Record<FactionId, string> = {
   vikings: copy.vikings,
   elves: copy.elves,
 };
+
+export const FACTION_ABILITY: Record<FactionId, string> = {
+  swarm: copy.swarmAbility,
+  court: copy.courtAbility,
+  kingdom: copy.kingdomAbility,
+  vikings: copy.vikingsAbility,
+  elves: copy.elvesAbility,
+};

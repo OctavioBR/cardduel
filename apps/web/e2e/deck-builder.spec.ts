@@ -95,7 +95,11 @@ test("new players have a Valid Starter Deck for each Faction after signing up", 
 
 test("Copy a Starter Deck gives an additional Deck; filters narrow the pool", async ({ page }) => {
   await signUpVia(page, uniqueName("starter"), "/decks");
+  await expect(page.getByTestId("faction-ability")).toContainText("one random non-Hero Unit Card");
   await page.getByRole("tab", { name: "Court" }).click();
+  await expect(page.getByTestId("faction-ability")).toHaveText(
+    "Faction ability: You win tied Rounds.",
+  );
   await page.getByRole("button", { name: "Copy a Starter Deck" }).click();
   await expect(page.getByTestId("deck-error")).toHaveCount(0);
 
