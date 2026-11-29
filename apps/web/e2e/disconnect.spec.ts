@@ -1,10 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { chooseDeck, keepHand, signUpVia, uniqueName } from "./board";
+import { E2E_DISCONNECT_GRACE_SECONDS } from "./write-worker-config";
+
+const graceMs = E2E_DISCONNECT_GRACE_SECONDS * 1000;
 
 test("opponent disconnect countdown leads to a real Disconnect Win after server grace", async ({
   browser,
 }) => {
-  test.setTimeout(165_000);
+  test.setTimeout(45_000 + graceMs);
   const a = await browser.newContext();
   const b = await browser.newContext();
   try {
@@ -31,7 +34,7 @@ test("opponent disconnect countdown leads to a real Disconnect Win after server 
       alice.getByRole("status").filter({ hasText: "Your opponent disconnected." }),
     ).toContainText(/claim a Disconnect Win in \d+s/);
     await expect(alice.getByRole("button", { name: "Claim win" })).toBeVisible({
-      timeout: 125_000,
+      timeout: graceMs + 5_000,
     });
     await alice.getByRole("button", { name: "Claim win" }).click();
     await expect(alice.getByTestId("result")).toHaveText("You won the Match");

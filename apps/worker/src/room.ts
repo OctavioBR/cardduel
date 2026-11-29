@@ -339,6 +339,16 @@ export class Room extends DurableObject<Env> {
     }
   }
 
+  /**
+   * E2E_DISCONNECT_GRACE_SECONDS is set only in the Playwright Worker config, so the disconnect
+   * end-to-end test need not wait the full grace. No deployed config sets it.
+   */
+  private get graceMs(): number {
+    const seconds = (this.env as { E2E_DISCONNECT_GRACE_SECONDS?: unknown })
+      .E2E_DISCONNECT_GRACE_SECONDS;
+    return /^\d+$/.test(String(seconds)) ? Number(seconds) * 1000 : DISCONNECT_GRACE_MS;
+  }
+
   private present(seat: Seat): boolean {
     return this.ctx.getWebSockets(seatTag(seat)).some((ws) => ws.readyState === WebSocket.OPEN);
   }
@@ -360,7 +370,7 @@ export class Room extends DurableObject<Env> {
     const deadlines = running
       ? [
           ...this.disconnectedAt.flatMap((at) =>
-            at !== null && at + DISCONNECT_GRACE_MS > now ? [at + DISCONNECT_GRACE_MS] : [],
+            at !== null && at + this.graceMs > now ? [at + this.graceMs] : [],
           ),
           ...this.turnDeadlines.filter((at): at is number => at !== null),
         ]
@@ -437,7 +447,7 @@ export class Room extends DurableObject<Env> {
       !this.match ||
       this.match.state.phase === "ended" ||
       missing === null ||
-      Date.now() < missing + DISCONNECT_GRACE_MS ||
+      Date.now() < missing + this.graceMs ||
       this.present(seat === 0 ? 1 : 0)
     ) {
       send(ws, {
@@ -477,7 +487,7 @@ export class Room extends DurableObject<Env> {
         send(ws, {
           type: "presence",
           disconnect: {
-            claimAt: at === null ? null : at + DISCONNECT_GRACE_MS,
+            claimAt: at === null ? null : at + this.graceMs,
             serverNow: Date.now(),
           },
         });

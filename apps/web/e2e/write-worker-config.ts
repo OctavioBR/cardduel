@@ -1,5 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { publicKey, publishableKey } from "../../../tools/testing/clerk";
+export const E2E_DISCONNECT_GRACE_SECONDS = 2;
+
 export function writeWorkerConfig(port: number, seed: number) {
   // Wrangler inherits paths relative to this file, which sits beside the real config.
   const text = readFileSync(new URL("../../worker/wrangler.jsonc", import.meta.url), "utf8");
@@ -11,6 +13,7 @@ export function writeWorkerConfig(port: number, seed: number) {
     CLERK_SECRET_KEY: "sk_test_fixture_only",
     APP_ORIGIN: `http://localhost:${port}`,
     E2E_SEED: seed,
+    E2E_DISCONNECT_GRACE_SECONDS,
   };
   const target = new URL("../../worker/wrangler.e2e.json", import.meta.url);
   const contents = JSON.stringify(config);
