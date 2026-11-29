@@ -355,9 +355,6 @@ button.link {
   background: color-mix(in srgb, var(--cd-warning) 10%, transparent);
   font-size: 0.8rem;
 }
-.home .hint {
-  font-size: 0.8rem;
-}
 
 /* A Faction's colour: --tint fills, --ink is text and lines. */
 .faction-ink,

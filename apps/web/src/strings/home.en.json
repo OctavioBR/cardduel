@@ -6,7 +6,6 @@
   "draws": "Draws",
   "winRate": "Win rate ",
   "percent": "{percent}%",
-  "disconnectsCount": "Disconnect Wins and Disconnect Losses count as wins and losses.",
   "loadingRecord": "Loading Record…",
   "recordError": "Could not load your Record. Reload to try again.",
   "copyLink": "Copy link",

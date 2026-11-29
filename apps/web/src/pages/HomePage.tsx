@@ -348,10 +348,7 @@ export function HomePage() {
                 ) : null}
               </div>
               {record ? (
-                <>
-                  <RecordTiles record={record} />
-                  <p className="hint">{en.disconnectsCount}</p>
-                </>
+                <RecordTiles record={record} />
               ) : (
                 <p role={recordError ? "alert" : "status"}>
                   {recordError ? en.recordError : en.loadingRecord}

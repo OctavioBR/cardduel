@@ -29,7 +29,6 @@ for (const competitive of [false, true]) {
       await expect(host.getByTestId("record-wins")).toHaveText("0");
       await expect(host.getByTestId("record-losses")).toHaveText("0");
       await expect(host.getByTestId("record-draws")).toHaveText("0");
-      // Disconnect Wins and Losses count as wins and losses; no win rate before a first Match.
       await expect(host.getByTestId("record").getByRole("term")).toHaveText([
         "Wins",
         "Losses",
