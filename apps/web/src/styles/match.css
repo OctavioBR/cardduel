@@ -122,13 +122,14 @@
   gap: 5px;
 }
 .gem {
-  width: 13px;
-  height: 13px;
-  border-radius: 3px;
-  background: var(--cd-line);
+  color: var(--cd-text);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
 }
 .gem.on {
-  background: var(--cd-text);
+  fill: currentColor;
 }
 .total-score {
   font-size: 46px;

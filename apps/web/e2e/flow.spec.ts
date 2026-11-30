@@ -46,6 +46,13 @@ test("a full Local Room Match passes through every overlay", async ({ page }) =>
   await expect(page.getByRole("dialog", { name: /Round 1: you win/ })).toBeVisible();
   await result.getByRole("button", { name: "Continue" }).click();
   await expect(result).toBeHidden();
+  const winnerGems = page.getByTestId("panel-you").getByRole("img", { name: "2 Gems" });
+  const loserGems = page.getByTestId("panel-opponent").getByRole("img", { name: "1 Gems" });
+  await expect(winnerGems.locator(".gem.on")).toHaveCount(2);
+  await expect(loserGems.locator(".gem.on")).toHaveCount(1);
+  const lostGem = loserGems.locator(".gem:not(.on)");
+  await expect(lostGem).toHaveCSS("fill", "none");
+  await expect(lostGem).not.toHaveCSS("stroke", "none");
 
   // Forfeit, confirmed on the page.
   await page.getByRole("button", { name: "Forfeit", exact: true }).click();

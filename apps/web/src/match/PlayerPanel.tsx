@@ -67,7 +67,16 @@ export function PlayerPanel(props: {
         <span>{FACTION_NAME[props.faction]}</span>
         <div className="gems" role="img" aria-label={formatCopy(copy.gems, { p0: props.gems })}>
           {[0, 1].map((i) => (
-            <span key={i} className={i < props.gems ? "gem on" : "gem"} />
+            <svg
+              key={i}
+              className={i < props.gems ? "gem on" : "gem"}
+              width="13"
+              height="13"
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+            >
+              <path d="M8 13.5 2.8 8.3A3.3 3.3 0 0 1 8 4.3a3.3 3.3 0 0 1 5.2 4Z" />
+            </svg>
           ))}
         </div>
         <span>
