@@ -1133,6 +1133,9 @@ button.outline:hover:not(:disabled) {
   color: var(--cd-warning);
 }
 .deck-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
   margin: 0.5rem 0 0.4rem;
   font-size: 0.9rem;
   color: var(--cd-muted);

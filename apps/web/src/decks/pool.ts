@@ -94,7 +94,7 @@ export function deckCounters(
 export function deckGroups(
   cards: string[],
   lookup: (id: string) => CardDefinition | undefined,
-): { key: string; label: string; entries: { def: CardDefinition; count: number }[] }[] {
+): { key: RowId | "special"; label: string; entries: { def: CardDefinition; count: number }[] }[] {
   const counts = countCopies(cards);
   const defs = [...counts.keys()]
     .map(lookup)
@@ -105,7 +105,7 @@ export function deckGroups(
     { key: "ranged", label: copy.ranged },
     { key: "siege", label: copy.siege },
     { key: "special", label: copy.specialCards },
-  ];
+  ] as const;
   return groups
     .map((g) => ({
       ...g,

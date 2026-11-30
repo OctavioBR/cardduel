@@ -7,7 +7,7 @@ import { CardImage } from "../cards/Art";
 import { Card } from "../cards/Card";
 import { CardDetailProvider } from "../cards/CardDetail";
 import { FACTION_NAME } from "../cards/factions";
-import { abilityLabel } from "../cards/icons";
+import { abilityLabel, RowIcon } from "../cards/icons";
 import { cardDef, cardName, cardText, catalog } from "../cards/strings";
 import { type Deck, deckApi } from "../decks/api";
 import { countCopies, deckCounters, deckGroups, type PoolFilters, poolCards } from "../decks/pool";
@@ -338,7 +338,14 @@ function Editor({ initial }: { initial: Deck }) {
 
           {deckGroups(cards, cardDef).map((group) => (
             <div key={group.key} className="deck-group">
-              <h3>{group.label}</h3>
+              <h3>
+                {group.label}
+                {group.key !== "special" && (
+                  <span aria-hidden="true">
+                    <RowIcon row={group.key} />
+                  </span>
+                )}
+              </h3>
               <div className="tile-grid">
                 {group.entries.map(({ def, count }) => (
                   <button
