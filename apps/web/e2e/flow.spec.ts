@@ -75,6 +75,7 @@ test("a full Local Room Match passes through every overlay", async ({ page }) =>
   await expect(page.getByTestId("result")).toHaveText("You lost the Match");
   await expect(page.getByText("You Forfeited.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Rematch" })).toBeVisible();
+  // Leave goes Home; the Local Room has no account, so Home sends the player on to sign in.
   await page.getByRole("button", { name: "Leave" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/signin\?next=%2F$/);
 });
