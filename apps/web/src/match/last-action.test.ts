@@ -45,7 +45,7 @@ describe("lastAction", () => {
     const { preview: _preview, ...action } = play;
     expect(describeFromBothSeats(action as Action)).toEqual([
       `You played ${name}.`,
-      `Your opponent played ${name}.`,
+      `Opponent played ${name}.`,
     ]);
   });
 
@@ -66,16 +66,13 @@ describe("lastAction", () => {
   });
 
   it("describes a Pass", () => {
-    expect(describeFromBothSeats({ type: "pass" })).toEqual([
-      "You Passed.",
-      "Your opponent Passed.",
-    ]);
+    expect(describeFromBothSeats({ type: "pass" })).toEqual(["You Passed.", "Opponent Passed."]);
   });
 
   it("says when the Turn Timer ran out", () => {
     expect(describeFromBothSeats({ type: "pass" }, true)).toEqual([
       "Time ran out. You Passed.",
-      "Time ran out. Your opponent Passed.",
+      "Time ran out. Opponent Passed.",
     ]);
   });
 
