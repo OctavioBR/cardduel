@@ -37,3 +37,11 @@ export function lastActionText(
   }
   return null;
 }
+
+/** How many past actions the Action History keeps. */
+export const ACTION_HISTORY_SIZE = 10;
+
+/** Adds `text` as the newest action, dropping the oldest past ACTION_HISTORY_SIZE. */
+export function pushAction(history: readonly string[], text: string): string[] {
+  return [text, ...history].slice(0, ACTION_HISTORY_SIZE);
+}

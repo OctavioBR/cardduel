@@ -4,7 +4,7 @@ import {
   MIN_TURN_TIMER_SECONDS,
 } from "@card-duel/engine";
 import { formatCopy } from "@card-duel/strings";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 
 import { useAuth } from "../auth/AuthContext";
@@ -379,6 +379,9 @@ export function HomePage() {
   );
 }
 
+/** Decks the home list shows before it scrolls. */
+const DECKS_SHOWN = 7;
+
 /**
  * The Valid Decks as one radio group, each in its Faction's colour. A radio is named by its
  * Deck's name and described by its Faction, card count and whether it is a Competitive Deck.
@@ -389,8 +392,33 @@ function DeckList(props: {
   disabled: boolean;
   onSelect: (id: string) => void;
 }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const scrolls = props.decks.length > DECKS_SHOWN;
+  // Past DECKS_SHOWN Decks the list scrolls, its height fitting exactly that many rows.
+  useLayoutEffect(() => {
+    const list = ref.current;
+    if (!list || !scrolls) return;
+    const fitRows = () => {
+      const last = list.children[DECKS_SHOWN - 1];
+      if (!(last instanceof HTMLElement)) return;
+      const pad = Number.parseFloat(getComputedStyle(list).paddingBlockEnd) || 0;
+      list.style.maxHeight = `${last.offsetTop + last.offsetHeight + pad}px`;
+    };
+    fitRows();
+    const observer = new ResizeObserver(fitRows);
+    observer.observe(list);
+    return () => {
+      observer.disconnect();
+      list.style.maxHeight = "";
+    };
+  }, [scrolls]);
   return (
-    <div className="deck-options" role="radiogroup" aria-labelledby="home-decks-title">
+    <div
+      ref={ref}
+      className={scrolls ? "deck-options scrolls" : "deck-options"}
+      role="radiogroup"
+      aria-labelledby="home-decks-title"
+    >
       {props.decks.map((d) => {
         const id = `home-deck-${d.id}`;
         const competitive = d.problems.competitive.length === 0;

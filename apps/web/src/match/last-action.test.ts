@@ -10,7 +10,7 @@ import {
 } from "@card-duel/engine";
 import { describe, expect, it } from "vitest";
 import { cardName } from "../cards/strings";
-import { lastActionText } from "./last-action";
+import { ACTION_HISTORY_SIZE, lastActionText, pushAction } from "./last-action";
 
 const created = createMatch({
   seed: 5,
@@ -66,5 +66,15 @@ describe("lastActionText", () => {
     const result = applyAction(created, 0, { type: "confirmRedraw" });
     if (!result.ok) throw new Error(result.rejection.message);
     expect(lastActionText(result.events, 0, viewFor(result.state, 0))).toBeNull();
+  });
+});
+
+describe("pushAction", () => {
+  it("keeps the newest first and drops the oldest past the limit", () => {
+    let history: string[] = [];
+    for (let i = 1; i <= ACTION_HISTORY_SIZE + 2; i++) history = pushAction(history, `a${i}`);
+    expect(history).toHaveLength(ACTION_HISTORY_SIZE);
+    expect(history[0]).toBe(`a${ACTION_HISTORY_SIZE + 2}`);
+    expect(history.at(-1)).toBe("a3");
   });
 });

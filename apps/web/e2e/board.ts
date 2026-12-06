@@ -53,7 +53,7 @@ export async function keepHand(page: Page): Promise<void> {
 
 /** Passes: while the hand is not empty, Pass takes two presses ("Confirm Pass"). */
 export async function passTurn(page: Page): Promise<void> {
-  await page.getByRole("button", { name: "Pass" }).click();
+  await page.getByRole("button", { name: "Pass", exact: true }).click();
   const confirm = page.getByRole("button", { name: "Confirm Pass" });
   if (await confirm.isVisible()) await confirm.click();
 }

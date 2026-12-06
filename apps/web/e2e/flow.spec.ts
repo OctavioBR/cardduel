@@ -27,7 +27,7 @@ test("a full Local Room Match passes through every overlay", async ({ page }) =>
   await settled(page);
   if ((await page.getByTestId("turn").textContent()) !== "Your Turn")
     await page.keyboard.press("s");
-  await page.getByRole("button", { name: "Pass" }).click();
+  await page.getByRole("button", { name: "Pass", exact: true }).click();
   await page.getByRole("button", { name: "Confirm Pass" }).click();
   await settled(page);
   await page.keyboard.press("s");
@@ -36,7 +36,18 @@ test("a full Local Room Match passes through every overlay", async ({ page }) =>
   await card.click();
   await page.locator("button.board-row.target").first().click();
   await expect(page.getByTestId("board")).not.toHaveAttribute("data-animating", "true");
-  await page.getByRole("button", { name: "Pass" }).click();
+
+  // Pressing the last action opens the Action History, newest first; Escape closes it.
+  const lastAction = page.getByTestId("last-action").getByRole("button");
+  await expect(lastAction).toHaveText(/^You played /);
+  await lastAction.click();
+  const history = page.getByTestId("action-history");
+  await expect(history.getByRole("listitem").first()).toHaveText(/^You played /);
+  await page.keyboard.press("Escape");
+  await expect(history).toBeHidden();
+  await expect(lastAction).toBeFocused();
+
+  await page.getByRole("button", { name: "Pass", exact: true }).click();
   await page.getByRole("button", { name: "Confirm Pass" }).click();
 
   // Round result: Scores and Gems lost.

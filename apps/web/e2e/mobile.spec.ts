@@ -26,7 +26,7 @@ test("landscape phone completes a Local Room Match using touch", async ({ page }
       await cards.first().tap();
       await page.locator("button.board-row.target").first().tap();
     } else {
-      await page.getByRole("button", { name: "Pass" }).tap();
+      await page.getByRole("button", { name: "Pass", exact: true }).tap();
       const confirm = page.getByRole("button", { name: "Confirm Pass" });
       if (await confirm.isVisible()) await confirm.tap();
     }
