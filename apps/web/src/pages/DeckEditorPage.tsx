@@ -319,6 +319,11 @@ function Editor({ initial }: { initial: Deck }) {
           <div className="editor-bar">
             {narrow ? counterList : null}
             <div className="editor-actions">
+              {problems?.valid.length === 0 ? (
+                <span className="deck-verdict" data-testid="deck-status">
+                  {problems.competitive.length === 0 ? copy.competitiveDeck : copy.validDeck}
+                </span>
+              ) : null}
               <span
                 className={`save-state${saving === "idle" && dirty ? " unsaved" : ""}${saving === "error" ? " failed" : ""}`}
                 role="status"
@@ -355,12 +360,7 @@ function Editor({ initial }: { initial: Deck }) {
             data-testid="deck-panel"
             {...panel("deck", copy.yourDeck2)}
           >
-            <div className="deck-status" data-testid="deck-status">
-              {problems?.valid.length === 0 ? (
-                <p className="ok">
-                  {problems.competitive.length === 0 ? copy.competitiveDeck : copy.validDeck}
-                </p>
-              ) : null}
+            <div className="deck-status">
               {problems?.valid.map((p) => (
                 <p key={`${p.code}-${p.cardId ?? ""}`} className="problem" data-testid="deck-error">
                   {p.message}

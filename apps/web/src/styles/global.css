@@ -1208,11 +1208,15 @@ button.outline:hover:not(:disabled) {
 .counters .over dd {
   color: var(--cd-warning);
 }
+.deck-status:empty {
+  display: none;
+}
 .deck-status p {
   margin: 0.15rem 0;
   font-size: 0.9rem;
 }
-.deck-status .ok {
+.deck-verdict {
+  font-size: 0.85rem;
   color: var(--cd-raised);
   font-weight: 700;
 }
