@@ -5,8 +5,9 @@ export type DropZone = "pool" | "deck";
 const THRESHOLD = 8;
 
 /**
- * Drag a card tile between the pool and the Deck, on pointer events (mouse, touch, pen).
- * A press without movement stays a click.
+ * Drag a card between the pool and the Deck with the mouse. A press without movement stays a
+ * click. Touch and pen add with a tap and remove with the Deck's minus button, so a finger
+ * on a card still scrolls the page.
  */
 export function useTileDrag(onDrop: (cardId: string, from: DropZone, to: DropZone) => void) {
   const [ghost, setGhost] = useState<{
@@ -71,7 +72,7 @@ export function useTileDrag(onDrop: (cardId: string, from: DropZone, to: DropZon
   return {
     ghost,
     start: (cardId: string, from: DropZone, artIndex: number) => (e: ReactPointerEvent) => {
-      if (e.button !== 0) return;
+      if (e.button !== 0 || e.pointerType !== "mouse") return;
       session.current = { cardId, artIndex, from, x: e.clientX, y: e.clientY, active: false };
     },
     ignoreClick: () => suppress.current,

@@ -28,6 +28,22 @@ export function RowIcon({ row, size = 16 }: { row: RowId; size?: number }) {
   );
 }
 
+const SPECIAL_PATH = "M8 1.5 9.6 6.4 14.5 8 9.6 9.6 8 14.5 6.4 9.6 1.5 8 6.4 6.4z";
+export function SpecialIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg
+      className="cd-icon"
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      role="img"
+      aria-label={copy.specialCards}
+    >
+      <path d={SPECIAL_PATH} fill="currentColor" />
+    </svg>
+  );
+}
+
 const CROWN_PATH = "M2 5l3 3 3-5 3 5 3-3-1.2 7.5H3.2zM3.2 13.5h9.6";
 export function LeaderIcon({ size = 16 }: { size?: number }) {
   return (
