@@ -1416,9 +1416,6 @@ button.outline:hover:not(:disabled) {
 .deck-thumb-icons > * {
   display: block;
 }
-.deck-thumb-hero {
-  color: var(--cd-warning);
-}
 .deck-row-info {
   display: flex;
   flex-direction: column;

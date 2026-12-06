@@ -677,11 +677,7 @@ function DeckRow({
         ) : null}
         {unit && (unit.hero || traits.length > 0) ? (
           <span className="deck-thumb-icons" aria-hidden="true">
-            {unit.hero ? (
-              <span className="deck-thumb-hero">
-                <AbilityIcon name="hero" size={11} />
-              </span>
-            ) : null}
+            {unit.hero ? <AbilityIcon name="hero" size={11} /> : null}
             {traits.map((a) => (
               <AbilityIcon key={a} name={a} size={11} unit />
             ))}
