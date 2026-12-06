@@ -785,7 +785,7 @@ button.danger {
 }
 .action-history {
   position: relative;
-  max-width: 100%;
+  align-self: stretch;
 }
 button.last-action {
   max-width: 100%;
@@ -803,16 +803,17 @@ button.last-action:hover,
 button.last-action[aria-expanded="true"] {
   border-color: var(--cd-line);
 }
-/* The Action History: the last actions, newest first, under the last action. */
+/* The Action History: the last actions, newest first, under the last action. Anchored to
+   the sidebar's left edge so a wide popup grows over the battlefield, never past the stage. */
 .action-history-popup {
   position: absolute;
   top: calc(100% + 4px);
-  left: 50%;
+  left: 0;
   z-index: 20;
   width: max-content;
+  min-width: 100%;
   max-width: min(280px, 80vw);
   padding: 8px 10px;
-  transform: translateX(-50%);
   border: 1px solid var(--cd-line);
   border-radius: 6px;
   background: var(--cd-panel);
