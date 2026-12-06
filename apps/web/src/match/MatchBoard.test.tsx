@@ -2,6 +2,8 @@ import { DEV_PLAIN_CARDS, devPlainDeck } from "@card-duel/catalog";
 import { applyAction, createMatch, type MatchState, type Seat, viewFor } from "@card-duel/engine";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { FactionDialog } from "./FactionDialog";
+import { LeaderDialog } from "./LeaderDialog";
 import { MatchBoard } from "./MatchBoard";
 import { targetsFor } from "./targets";
 
@@ -68,5 +70,25 @@ describe("MatchBoard", () => {
     const choosing = renderToStaticMarkup(<MatchBoard view={viewFor(asking, 0)} send={() => {}} />);
     expect(choosing).toContain("Choose who takes the first Turn to start the Match.");
     expect(choosing.match(/first-turn-option f-/g)).toHaveLength(2);
+  });
+});
+
+describe("board info dialogs", () => {
+  it("explains either player's Faction ability", () => {
+    const html = renderToStaticMarkup(
+      <FactionDialog who="opponent" faction="court" onClose={() => {}} />,
+    );
+    expect(html).toContain("Opponent&#x27;s Faction: Court");
+    expect(html).toContain("You win tied Rounds.");
+  });
+
+  it("shows the opponent's Leader read only", () => {
+    const view = viewFor(state, state.turn as Seat);
+    const html = renderToStaticMarkup(
+      <LeaderDialog who="opponent" view={view} send={() => {}} onClose={() => {}} locked={false} />,
+    );
+    expect(html).toContain("Opponent&#x27;s Leader:");
+    expect(html).not.toContain("Use Leader ability");
+    expect(html).not.toContain("Wait for your Turn");
   });
 });

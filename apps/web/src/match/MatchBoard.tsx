@@ -10,6 +10,7 @@ import copy from "../strings/en.json";
 import { ActionHistory } from "./ActionHistory";
 import { BoardRow, type TargetHandlers } from "./BoardRow";
 import { ChoiceOverlay } from "./ChoiceOverlay";
+import { FactionDialog } from "./FactionDialog";
 import {
   ForfeitButton,
   MatchEndOverlay,
@@ -85,7 +86,8 @@ export function MatchBoard({
   const locked = lockedAt === view.actionCount || animating;
   const [passConfirm, setPassConfirm] = useState<{ at: number } | null>(null);
   const confirmingPass = passConfirm?.at === view.actionCount;
-  const [leaderOpen, setLeaderOpen] = useState(false);
+  const [leaderOpen, setLeaderOpen] = useState<"you" | "opponent" | null>(null);
+  const [factionOpen, setFactionOpen] = useState<"you" | "opponent" | null>(null);
   const [roundResult, setRoundResult] = useState<RoundSummary | null>(null);
   // The last Turns either player took, newest first; a batch without one keeps the list.
   const [actions, setActions] = useState<LoggedAction[]>([]);
@@ -326,6 +328,8 @@ export function MatchBoard({
           active={view.turn === "opponent"}
           knownHand={view.opponent.knownHand}
           onKnownHand={() => setKnownOpen(true)}
+          onLeader={() => setLeaderOpen("opponent")}
+          onFaction={() => setFactionOpen("opponent")}
         />
         {view.phase !== "ended" ? (
           <ForfeitButton onForfeit={() => sendLocked({ type: "forfeit" })} />
@@ -380,7 +384,8 @@ export function MatchBoard({
           passed={view.you.passed}
           handSize={view.you.hand.length}
           active={view.turn === "you"}
-          onLeader={() => setLeaderOpen(true)}
+          onLeader={() => setLeaderOpen("you")}
+          onFaction={() => setFactionOpen("you")}
         />
         <button
           type="button"
@@ -512,10 +517,18 @@ export function MatchBoard({
       ) : null}
       {leaderOpen && !view.pendingChoice ? (
         <LeaderDialog
+          who={leaderOpen}
           view={view}
           send={sendLocked}
           locked={locked}
-          onClose={() => setLeaderOpen(false)}
+          onClose={() => setLeaderOpen(null)}
+        />
+      ) : null}
+      {factionOpen && !view.pendingChoice ? (
+        <FactionDialog
+          who={factionOpen}
+          faction={view[factionOpen].faction}
+          onClose={() => setFactionOpen(null)}
         />
       ) : null}
       {knownOpen ? (

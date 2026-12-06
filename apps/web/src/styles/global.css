@@ -1127,9 +1127,6 @@ button.outline:hover:not(:disabled) {
   filter: grayscale(1) brightness(0.6);
 }
 .deck-side {
-  position: sticky;
-  top: 1rem;
-  max-height: calc(100dvh - 2rem);
   min-width: 0;
   box-sizing: border-box;
   display: flex;
@@ -1140,16 +1137,11 @@ button.outline:hover:not(:disabled) {
   border: 1px solid var(--cd-line);
   border-radius: 10px;
 }
-/* Room around the rows keeps focus outlines inside the scrolling box. */
+/* The Deck list grows with its cards and scrolls with the page, so it is never cut off. */
 .deck-panel {
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  margin: -0.25rem;
-  padding: 0.25rem;
 }
 .editor-bar {
   display: flex;
@@ -1487,9 +1479,6 @@ button.outline:hover:not(:disabled) {
   /* The column's parts lay out on their own: the bar at the foot, the Deck as a tab. */
   .deck-side {
     display: contents;
-  }
-  .deck-panel {
-    overflow: visible;
   }
   .editor-bar {
     position: fixed;

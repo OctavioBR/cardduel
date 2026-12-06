@@ -940,3 +940,35 @@ button.last-action[aria-expanded="true"] {
   width: 1em;
   height: 1em;
 }
+button.panel-faction {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+button.panel-faction:hover {
+  text-decoration-style: solid;
+}
+.faction-dialog {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  max-width: 26rem;
+}
+.faction-dialog .faction-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  color: var(--tint);
+}
+.faction-dialog p {
+  margin: 0;
+  color: var(--cd-text);
+  font-weight: 400;
+  line-height: 1.4;
+}

@@ -66,7 +66,7 @@ test("drag adds a card from the pool and removes it back", async ({ page }) => {
   await page.mouse.up();
   await expect(page.getByTestId("count-units")).toHaveText("1/22");
 
-  // Drag the row by its name: the buttons only click. The Deck list scrolls on its own.
+  // Drag the row by its name: the buttons only click.
   const name = page.getByTestId("deck-row").first().locator(".deck-row-name");
   await name.scrollIntoViewIfNeeded();
   const back = await center(name);

@@ -23,8 +23,10 @@ export function PlayerPanel(props: {
   active: boolean;
   knownHand?: CardRef[];
   scoreDelta?: number;
-  /** Opens the Leader dialog (your own panel only). */
-  onLeader?: () => void;
+  /** Opens the Leader dialog: yours to use, the opponent's to read. */
+  onLeader: () => void;
+  /** Opens the dialog explaining this Faction's ability. */
+  onFaction: () => void;
   /** Opens the cards seen in the opponent's hand. */
   onKnownHand?: () => void;
 }) {
@@ -36,41 +38,32 @@ export function PlayerPanel(props: {
       aria-label={`${name}: ${FACTION_NAME[props.faction]}`}
       data-testid={`panel-${props.who}`}
     >
-      {props.onLeader ? (
-        <button
-          type="button"
-          className={`leader-chip f-${props.faction}`}
-          onClick={props.onLeader}
-          aria-label={formatCopy(copy.leader2, {
-            p0: cardName(props.leader.cardId),
-            p1: state.text,
-          })}
-          data-testid="your-leader"
-        >
-          <span>{cardName(props.leader.cardId)}</span>
-          <span className={`leader-state${state.ready ? " ready" : ""}`}>{state.text}</span>
-        </button>
-      ) : (
-        <div
-          className={`leader-chip f-${props.faction}`}
-          role="img"
-          aria-label={formatCopy(copy.leader2, {
-            p0: cardName(props.leader.cardId),
-            p1: state.text,
-          })}
-        >
-          <span>{cardName(props.leader.cardId)}</span>
-          <span className={`leader-state${state.ready ? " ready" : ""}`}>{state.text}</span>
-        </div>
-      )}
+      <button
+        type="button"
+        className={`leader-chip f-${props.faction}`}
+        onClick={props.onLeader}
+        aria-label={formatCopy(copy.leader2, {
+          p0: cardName(props.leader.cardId),
+          p1: state.text,
+        })}
+        aria-haspopup="dialog"
+        data-testid={`${props.who === "you" ? "your" : "opponent"}-leader`}
+      >
+        <span>{cardName(props.leader.cardId)}</span>
+        <span className={`leader-state${state.ready ? " ready" : ""}`}>{state.text}</span>
+      </button>
       <div className="player-info">
         <span className="player-name">{name}</span>
-        <span
+        <button
+          type="button"
           className={`panel-faction f-${props.faction} faction-ink`}
+          onClick={props.onFaction}
           title={FACTION_ABILITY[props.faction]}
+          aria-haspopup="dialog"
+          data-testid={`faction-${props.who}`}
         >
           <FactionIcon faction={props.faction} /> {FACTION_NAME[props.faction]}
-        </span>
+        </button>
         <div className="gems" role="img" aria-label={formatCopy(copy.gems, { p0: props.gems })}>
           {[0, 1].map((i) => (
             <svg

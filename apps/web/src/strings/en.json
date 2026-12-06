@@ -290,5 +290,9 @@
   "dwarves": "Dwarves",
   "corsairs": "Corsairs",
   "dwarvesAbility": "While you control a non-Hero Unit Card on each of your three Rows, your Score is 3 higher.",
-  "corsairsAbility": "The first time you Play a Weather card each Match, draw one card."
+  "corsairsAbility": "The first time you Play a Weather card each Match, draw one card.",
+  "opponentsLeader": "Opponent's Leader: {p0}",
+  "yourLeaderCancelsThisLeader": "Your Leader cancels this Leader's ability for the whole Match.",
+  "yourFaction": "Your Faction: {p0}",
+  "opponentsFaction": "Opponent's Faction: {p0}"
 }
