@@ -27,7 +27,7 @@ test("a full Local Room Match passes through every overlay", async ({ page }) =>
   await settled(page);
   if ((await page.getByTestId("turn").textContent()) !== "Your Turn")
     await page.keyboard.press("s");
-  await page.getByRole("button", { name: "Pass" }).click();
+  await page.getByRole("button", { name: "Pass", exact: true }).click();
   await page.getByRole("button", { name: "Confirm Pass" }).click();
   await settled(page);
   await page.keyboard.press("s");
@@ -36,7 +36,18 @@ test("a full Local Room Match passes through every overlay", async ({ page }) =>
   await card.click();
   await page.locator("button.board-row.target").first().click();
   await expect(page.getByTestId("board")).not.toHaveAttribute("data-animating", "true");
-  await page.getByRole("button", { name: "Pass" }).click();
+
+  // Pressing the last action opens the Action History, newest first; Escape closes it.
+  const lastAction = page.getByTestId("last-action").getByRole("button");
+  await expect(lastAction).toHaveText(/^You played /);
+  await lastAction.click();
+  const history = page.getByTestId("action-history");
+  await expect(history.getByRole("listitem").first()).toContainText("You played ");
+  await page.keyboard.press("Escape");
+  await expect(history).toBeHidden();
+  await expect(lastAction).toBeFocused();
+
+  await page.getByRole("button", { name: "Pass", exact: true }).click();
   await page.getByRole("button", { name: "Confirm Pass" }).click();
 
   // Round result: Scores and Gems lost.
@@ -46,6 +57,13 @@ test("a full Local Room Match passes through every overlay", async ({ page }) =>
   await expect(page.getByRole("dialog", { name: /Round 1: you win/ })).toBeVisible();
   await result.getByRole("button", { name: "Continue" }).click();
   await expect(result).toBeHidden();
+  const winnerGems = page.getByTestId("panel-you").getByRole("img", { name: "2 Gems" });
+  const loserGems = page.getByTestId("panel-opponent").getByRole("img", { name: "1 Gems" });
+  await expect(winnerGems.locator(".gem.on")).toHaveCount(2);
+  await expect(loserGems.locator(".gem.on")).toHaveCount(1);
+  const lostGem = loserGems.locator(".gem:not(.on)");
+  await expect(lostGem).toHaveCSS("fill", "none");
+  await expect(lostGem).not.toHaveCSS("stroke", "none");
 
   // Forfeit, confirmed on the page.
   await page.getByRole("button", { name: "Forfeit", exact: true }).click();
@@ -57,6 +75,7 @@ test("a full Local Room Match passes through every overlay", async ({ page }) =>
   await expect(page.getByTestId("result")).toHaveText("You lost the Match");
   await expect(page.getByText("You Forfeited.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Rematch" })).toBeVisible();
+  // Leave goes Home; the Local Room has no account, so Home sends the player on to sign in.
   await page.getByRole("button", { name: "Leave" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/signin\?next=%2F$/);
 });

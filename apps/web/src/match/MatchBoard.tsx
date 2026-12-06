@@ -7,6 +7,7 @@ import { useCardDetailPress } from "../cards/CardDetail";
 import { cardDef, cardName, cardText } from "../cards/strings";
 import accessibility from "../strings/accessibility.en.json";
 import copy from "../strings/en.json";
+import { ActionHistory } from "./ActionHistory";
 import { BoardRow, type TargetHandlers } from "./BoardRow";
 import { ChoiceOverlay } from "./ChoiceOverlay";
 import {
@@ -18,7 +19,7 @@ import {
   roundSummary,
 } from "./FlowOverlays";
 import { LeaderDialog } from "./LeaderDialog";
-import { lastActionText } from "./last-action";
+import { type LoggedAction, lastAction, pushAction } from "./last-action";
 import { Overlay } from "./Overlay";
 import { Piles } from "./Piles";
 import { PlayerPanel } from "./PlayerPanel";
@@ -86,8 +87,8 @@ export function MatchBoard({
   const confirmingPass = passConfirm?.at === view.actionCount;
   const [leaderOpen, setLeaderOpen] = useState(false);
   const [roundResult, setRoundResult] = useState<RoundSummary | null>(null);
-  // The last Turn either player took, kept until a batch records a newer one.
-  const [lastAction, setLastAction] = useState<string | null>(null);
+  // The last Turns either player took, newest first; a batch without one keeps the list.
+  const [actions, setActions] = useState<LoggedAction[]>([]);
   const shownBatch = useRef<number | undefined>(undefined);
   const latestView = useRef(view);
   latestView.current = view;
@@ -96,8 +97,8 @@ export function MatchBoard({
     shownBatch.current = events.seq;
     const summary = roundSummary(events.events, view.seat);
     if (summary) setRoundResult(summary);
-    const action = lastActionText(events.events, view.seat, latestView.current);
-    if (action) setLastAction(action);
+    const action = lastAction(events.events, view.seat, latestView.current);
+    if (action) setActions((list) => pushAction(list, action));
   }, [events, view.seat]);
   const [knownOpen, setKnownOpen] = useState(false);
   const pointerType = useRef<string>("mouse");
@@ -122,6 +123,7 @@ export function MatchBoard({
   const canPass = view.legalActions.some((a) => a.type === "pass");
   const weathered = weatheredRows(view);
   const seen = new Set(view.you.seenByOpponent);
+  const firstTurnChoice = view.pendingChoice?.kind === "firstTurn";
 
   const focusTarget = (key: string | undefined) => {
     if (!key) return;
@@ -343,10 +345,8 @@ export function MatchBoard({
           </div>
           <TurnLabel view={view} />
           {view.phase !== "ended" ? <TurnTimers timer={turnTimer} /> : null}
-          {lastAction && view.phase !== "redraw" ? (
-            <div className="last-action" role="status" data-testid="last-action">
-              {lastAction}
-            </div>
+          {actions.length > 0 && view.phase !== "redraw" ? (
+            <ActionHistory actions={actions} />
           ) : null}
           {view.opponentChoosing ? (
             <div className="notice">{copy.yourOpponentIsChoosing}</div>
@@ -501,13 +501,15 @@ export function MatchBoard({
           <Card cardId={draggedCard.cardId} artIndex={draggedCard.artIndex} size="hand" />
         </div>
       ) : null}
-      {view.phase === "redraw" ? (
+      {view.phase === "redraw" || firstTurnChoice ? (
         <OpeningOverlay view={view} send={sendLocked} locked={locked} />
       ) : null}
       {roundResult && !animating && view.phase !== "ended" ? (
         <RoundResultOverlay summary={roundResult} onContinue={() => setRoundResult(null)} />
       ) : null}
-      {view.pendingChoice ? <ChoiceOverlay view={view} send={sendLocked} locked={locked} /> : null}
+      {view.pendingChoice && !firstTurnChoice ? (
+        <ChoiceOverlay view={view} send={sendLocked} locked={locked} />
+      ) : null}
       {leaderOpen && !view.pendingChoice ? (
         <LeaderDialog
           view={view}

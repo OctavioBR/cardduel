@@ -392,6 +392,15 @@ button.link {
   display: grid;
   gap: 0.75rem;
 }
+/* Past seven Decks (max-height set in DeckList). The padding keeps the focus ring unclipped. */
+.deck-options.scrolls {
+  position: relative;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: -6px;
+  padding: 6px;
+  scrollbar-gutter: stable;
+}
 .deck-option {
   position: relative;
   display: grid;
@@ -1133,6 +1142,9 @@ button.outline:hover:not(:disabled) {
   color: var(--cd-warning);
 }
 .deck-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
   margin: 0.5rem 0 0.4rem;
   font-size: 0.9rem;
   color: var(--cd-muted);

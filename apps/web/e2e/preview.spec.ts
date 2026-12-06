@@ -71,11 +71,11 @@ test("touch: the first tap on one of several targets previews, the second plays"
 test("Pass takes a confirmation while the hand is not empty", async ({ page }) => {
   await page.goto("/dev/local?scenario=horn");
   const n = await actionCount(page);
-  await page.getByRole("button", { name: "Pass" }).click();
+  await page.getByRole("button", { name: "Pass", exact: true }).click();
   await expect(page.getByRole("button", { name: "Confirm Pass" })).toBeVisible();
   expect(await actionCount(page)).toBe(n);
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("button", { name: "Pass" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Pass", exact: true })).toBeVisible();
   await page.keyboard.press("p");
   await page.keyboard.press("p");
   await expect.poll(() => actionCount(page)).toBeGreaterThan(n);

@@ -35,7 +35,8 @@ interface CardDetailApi {
   close: () => void;
   /** True right after a long-press, so a drag must not start. */
   pressActive: () => boolean;
-  hovered: (card: DetailCard) => void;
+  /** The pointer entered `el`, a Card showing `card`. */
+  hovered: (card: DetailCard, el: Element) => void;
   unhovered: () => void;
 }
 
@@ -48,6 +49,9 @@ const Ctx = createContext<CardDetailApi | null>(null);
 export function CardDetailProvider({ children }: { children: ReactNode }) {
   const [opened, setOpened] = useState<Opened | null>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The Card under the mouse. A Card removed while hovered (Played, say) never gets
+  // pointerleave, so a global pointermove closes the hover Card Detail instead.
+  const hoverEl = useRef<Element | null>(null);
   const press = useRef(false);
 
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -61,12 +65,18 @@ export function CardDetailProvider({ children }: { children: ReactNode }) {
       },
       close,
       pressActive: () => press.current,
-      hovered: (card) => {
+      hovered: (card, el) => {
         if (hoverTimer.current) clearTimeout(hoverTimer.current);
-        hoverTimer.current = setTimeout(() => setOpened({ ...card, via: "hover" }), HOVER_DELAY_MS);
+        hoverEl.current = el;
+        hoverTimer.current = setTimeout(() => {
+          hoverTimer.current = null;
+          if (el.isConnected) setOpened({ ...card, via: "hover" });
+        }, HOVER_DELAY_MS);
       },
       unhovered: () => {
         if (hoverTimer.current) clearTimeout(hoverTimer.current);
+        hoverTimer.current = null;
+        hoverEl.current = null;
         setOpened((o) => (o?.via === "hover" ? null : o));
       },
     }),
@@ -101,13 +111,22 @@ export function CardDetailProvider({ children }: { children: ReactNode }) {
         press.current = false;
       }, 400);
     };
+    const onMove = (e: PointerEvent) => {
+      const el = hoverEl.current;
+      if (!el || e.pointerType === "touch") return;
+      if (el.isConnected && e.target instanceof Node && el.contains(e.target)) return;
+      api.unhovered();
+    };
     window.addEventListener("keydown", onKey);
     window.addEventListener("pointerup", onUp, true);
+    window.addEventListener("pointermove", onMove, true);
     return () => {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("pointerup", onUp, true);
+      window.removeEventListener("pointermove", onMove, true);
+      if (hoverTimer.current) clearTimeout(hoverTimer.current);
     };
-  }, []);
+  }, [api]);
 
   return (
     <Ctx.Provider value={api}>
@@ -160,7 +179,7 @@ export function useCardDetailTrigger(card: DetailCard) {
   };
   return {
     onPointerEnter: (e: React.PointerEvent) => {
-      if (e.pointerType === "mouse" || e.pointerType === "pen") api.hovered(card);
+      if (e.pointerType === "mouse" || e.pointerType === "pen") api.hovered(card, e.currentTarget);
     },
     onPointerLeave: (e: React.PointerEvent) => {
       if (e.pointerType === "mouse" || e.pointerType === "pen") api.unhovered();

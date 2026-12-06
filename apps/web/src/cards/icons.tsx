@@ -28,6 +28,28 @@ export function RowIcon({ row, size = 16 }: { row: RowId; size?: number }) {
   );
 }
 
+const CROWN_PATH = "M2 5l3 3 3-5 3 5 3-3-1.2 7.5H3.2zM3.2 13.5h9.6";
+export function LeaderIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg
+      className="cd-icon"
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      role="img"
+      aria-label={copy.leader3}
+    >
+      <path
+        d={CROWN_PATH}
+        fill="currentColor"
+        stroke="currentColor"
+        strokeWidth={1}
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 type IconName = UnitAbility | SpecialEffect["type"] | "hero";
 
 const SCORCH_GLYPH = "M8 2c1 3 4 4 4 8a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-4 0-7z";

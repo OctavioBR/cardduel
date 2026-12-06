@@ -122,13 +122,14 @@
   gap: 5px;
 }
 .gem {
-  width: 13px;
-  height: 13px;
-  border-radius: 3px;
-  background: var(--cd-line);
+  color: var(--cd-text);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
 }
 .gem.on {
-  background: var(--cd-text);
+  fill: currentColor;
 }
 .total-score {
   font-size: 46px;
@@ -334,9 +335,48 @@
 }
 .first-turn-options {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.first-turn-option {
+  --tint: var(--cd-neutral);
+  --ink: var(--cd-text);
+  --on-tint: #111;
+  background: transparent;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  font-weight: 700;
+}
+.first-turn-option.f-swarm {
+  --tint: var(--cd-swarm);
+  --ink: var(--cd-swarm-ink);
+}
+.first-turn-option.f-court {
+  --tint: var(--cd-court);
+  --ink: var(--cd-court-ink);
+  --on-tint: #fff;
+}
+.first-turn-option.f-kingdom {
+  --tint: var(--cd-kingdom);
+  --ink: var(--cd-kingdom-ink);
+  --on-tint: #fff;
+}
+.first-turn-option.f-vikings {
+  --tint: var(--cd-vikings);
+  --ink: var(--cd-vikings-ink);
+}
+.first-turn-option.f-elves {
+  --tint: var(--cd-elves);
+  --ink: var(--cd-elves-ink);
+}
+.first-turn-option[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--on-tint);
 }
 button.pile:hover .pile-stack {
   outline: 1px solid var(--cd-muted);
@@ -743,11 +783,85 @@ button.danger {
   color: var(--cd-warning);
   font-weight: 800;
 }
-.last-action {
+.action-history {
+  position: relative;
+  align-self: stretch;
+}
+button.last-action {
   max-width: 100%;
+  padding: 2px 6px;
+  border: 1px dashed transparent;
+  border-radius: 4px;
+  background: none;
+  color: var(--cd-text);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+button.last-action:hover,
+button.last-action[aria-expanded="true"] {
+  border-color: var(--cd-line);
+}
+/* The Action History: the last actions, newest first, under the last action. Anchored to
+   the sidebar's left edge so a wide popup grows over the battlefield, never past the stage. */
+.action-history-popup {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 20;
+  width: max-content;
+  min-width: 100%;
+  max-width: min(280px, 80vw);
+  padding: 8px 10px;
+  border: 1px solid var(--cd-line);
+  border-radius: 6px;
+  background: var(--cd-panel);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
   color: var(--cd-text);
   font-size: 12px;
   line-height: 1.35;
+  text-align: start;
+}
+.action-history-popup h3 {
+  margin: 0 0 6px;
+  color: var(--cd-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.action-history-popup ol {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.action-history-popup li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.action-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 30px;
+  padding: 1px 4px;
+  border: 1px solid var(--cd-line);
+  border-radius: 4px;
+  color: var(--cd-muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.action-strength {
+  color: var(--cd-text);
+}
+.action-history-popup li:first-child {
+  font-weight: 700;
 }
 .who-you,
 .who-opponent {

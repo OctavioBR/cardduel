@@ -18,7 +18,10 @@ const TITLE: Record<PendingKind, string> = {
   firstTurn: copy.elvesChooseWhoTakesTheFirstTurn,
 };
 
-/** A Pending Choice (GLOSSARY.md): it cannot be dismissed, so the overlay has no close button. */
+/**
+ * A Pending Choice (GLOSSARY.md): it cannot be dismissed, so the overlay has no close button.
+ * Elves' first Turn choice is made in the opening overlay instead (FlowOverlays.tsx).
+ */
 export function ChoiceOverlay({
   view,
   send,
@@ -31,29 +34,6 @@ export function ChoiceOverlay({
   const kind = view.pendingChoice?.kind;
   if (!kind) return null;
   const options = view.legalActions.filter((a) => a.type === "choose");
-  if (kind === "firstTurn") {
-    return (
-      <Overlay title={TITLE[kind]}>
-        <div className="first-turn-options">
-          {options.map((option) =>
-            option.type === "choose" && option.starter !== undefined ? (
-              <button
-                key={option.starter}
-                type="button"
-                className={option.starter === view.seat ? "primary" : undefined}
-                disabled={locked}
-                onClick={() => send(option)}
-              >
-                {option.starter === view.seat
-                  ? copy.iTakeTheFirstTurn
-                  : copy.myOpponentTakesTheFirstTurn}
-              </button>
-            ) : null,
-          )}
-        </div>
-      </Overlay>
-    );
-  }
   return (
     <Overlay title={TITLE[kind]}>
       <div className="overlay-cards choice-options">
