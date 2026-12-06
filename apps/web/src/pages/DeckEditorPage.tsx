@@ -648,6 +648,7 @@ function DeckRow({
   const text = cardText(def.id);
   const unit = def.kind === "unit" ? def : null;
   const effect = def.kind === "special" ? def.effect.type : null;
+  const traits = unit ? unit.abilities.filter((a) => a !== "agile") : [];
   return (
     <li
       className={`deck-row cd-f-${def.faction}${unit?.hero ? " hero" : ""}`}
@@ -674,21 +675,21 @@ function DeckRow({
             <AbilityIcon name={effect} size={12} />
           </span>
         ) : null}
-        {unit?.hero ? (
-          <span className="deck-thumb-hero" aria-hidden="true">
-            <AbilityIcon name="hero" size={11} />
+        {unit && (unit.hero || traits.length > 0) ? (
+          <span className="deck-thumb-icons" aria-hidden="true">
+            {unit.hero ? (
+              <span className="deck-thumb-hero">
+                <AbilityIcon name="hero" size={11} />
+              </span>
+            ) : null}
+            {traits.map((a) => (
+              <AbilityIcon key={a} name={a} size={11} unit />
+            ))}
           </span>
         ) : null}
       </span>
       <span className="deck-row-info">
-        <span className="deck-row-name">
-          {unit?.hero ? (
-            <span className="deck-row-hero">
-              <AbilityIcon name="hero" size={13} />
-            </span>
-          ) : null}
-          {name}
-        </span>
+        <span className="deck-row-name">{name}</span>
         {text ? <span className="deck-row-text">{text}</span> : null}
       </span>
       <span className="deck-row-copies">

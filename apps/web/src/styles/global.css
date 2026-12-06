@@ -1404,12 +1404,20 @@ button.outline:hover:not(:disabled) {
   height: 1.15rem;
   padding: 0;
 }
-.deck-thumb-hero {
+.deck-thumb-icons {
   position: absolute;
+  top: 2px;
   right: 2px;
-  bottom: 3px;
-  color: var(--cd-warning);
+  display: flex;
+  gap: 1px;
+  color: var(--cd-text);
   filter: drop-shadow(0 0 1.5px #000) drop-shadow(0 0 1px #000);
+}
+.deck-thumb-icons > * {
+  display: block;
+}
+.deck-thumb-hero {
+  color: var(--cd-warning);
 }
 .deck-row-info {
   display: flex;
@@ -1425,12 +1433,6 @@ button.outline:hover:not(:disabled) {
 }
 .deck-row-name {
   font-weight: 700;
-}
-.deck-row-hero {
-  display: inline-block;
-  margin-right: 0.3rem;
-  vertical-align: -1px;
-  color: var(--cd-warning);
 }
 .deck-row-text {
   font-size: 0.8rem;
