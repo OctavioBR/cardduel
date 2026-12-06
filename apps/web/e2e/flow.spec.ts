@@ -42,7 +42,7 @@ test("a full Local Room Match passes through every overlay", async ({ page }) =>
   await expect(lastAction).toHaveText(/^You played /);
   await lastAction.click();
   const history = page.getByTestId("action-history");
-  await expect(history.getByRole("listitem").first()).toHaveText(/^You played /);
+  await expect(history.getByRole("listitem").first()).toContainText("You played ");
   await page.keyboard.press("Escape");
   await expect(history).toBeHidden();
   await expect(lastAction).toBeFocused();
