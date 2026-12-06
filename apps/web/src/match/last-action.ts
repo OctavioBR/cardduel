@@ -6,6 +6,8 @@ import copy from "../strings/en.json";
 export interface LoggedAction {
   text: string;
   card?: { cardId: CardId; zone: RowId | "weather" | "none" };
+  /** A Leader ability, marked with a crown. */
+  leader?: true;
 }
 
 /**
@@ -34,7 +36,7 @@ export function lastAction(
         mine ? copy.lastActionYouUsedLeader : copy.lastActionOpponentUsedLeader,
         { leader: cardName(leader) },
       );
-      return { text };
+      return { text, leader: true };
     }
     if (e.type === "passed") {
       const mine = e.seat === seat;

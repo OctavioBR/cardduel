@@ -1,11 +1,21 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { AbilityIcon, RowIcon } from "../cards/icons";
+import { AbilityIcon, LeaderIcon, RowIcon } from "../cards/icons";
 import { cardDef } from "../cards/strings";
 import copy from "../strings/en.json";
 import type { LoggedAction } from "./last-action";
 
-/** A Played Unit's Row and Strength, or a Special card's effect icon; nothing otherwise. */
-function PlayedCardMark({ card }: { card: LoggedAction["card"] }) {
+/**
+ * A crown for a Leader ability, a Played Unit's Row and Strength, or a Special card's effect
+ * icon; nothing otherwise.
+ */
+function ActionMark({ action: { card, leader } }: { action: LoggedAction }) {
+  if (leader) {
+    return (
+      <span className="action-mark" aria-hidden="true">
+        <LeaderIcon size={12} />
+      </span>
+    );
+  }
   const def = card && cardDef(card.cardId);
   if (!card || !def) return null;
   if (def.kind === "unit") {
@@ -82,7 +92,7 @@ export function ActionHistory({ actions }: { actions: readonly LoggedAction[] })
               // The list only grows at its head, so position plus text is stable enough.
               // biome-ignore lint/suspicious/noArrayIndexKey: the same text can repeat.
               <li key={`${actions.length - i}-${action.text}`}>
-                <PlayedCardMark card={action.card} />
+                <ActionMark action={action} />
                 {action.text}
               </li>
             ))}

@@ -76,6 +76,19 @@ describe("lastAction", () => {
     ]);
   });
 
+  it("marks a Leader ability with a crown", () => {
+    const view = viewFor(started, other);
+    const logged = lastAction(
+      [{ type: "leaderUsed", seat: actor, ability: "clearWeather" }],
+      other,
+      view,
+    );
+    expect(logged).toEqual({
+      text: `Opponent used their Leader, ${cardName(view.opponent.leader.cardId)}.`,
+      leader: true,
+    });
+  });
+
   it("is null for a batch without a Turn, such as a Redraw", () => {
     const result = applyAction(created, 0, { type: "confirmRedraw" });
     if (!result.ok) throw new Error(result.rejection.message);
