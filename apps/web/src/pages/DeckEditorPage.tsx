@@ -210,6 +210,37 @@ function Editor({ initial }: { initial: Deck }) {
         }
       : { "aria-label": label };
 
+  const counterList = (
+    <dl className="counters" data-testid="counters">
+      <div className="total">
+        <dt>{copy.total}</dt>
+        <dd data-testid="count-total">{counters.total}</dd>
+      </div>
+      <div className={limits && counters.units < limits.valid.minUnits ? "short" : ""}>
+        <dt>{copy.units}</dt>
+        <dd data-testid="count-units">
+          {counters.units}
+          {copy.label4}
+          {limits?.valid.minUnits}
+        </dd>
+      </div>
+      <div className={limits && counters.specials > limits.valid.maxSpecials ? "short" : ""}>
+        <dt>{copy.specials}</dt>
+        <dd data-testid="count-specials">
+          {counters.specials}
+          {copy.label4}
+          {limits?.valid.maxSpecials}
+        </dd>
+      </div>
+      <div
+        className={limits && counters.strength > limits.competitive.maxUnitStrength ? "over" : ""}
+      >
+        <dt>{copy.strengthLabel}</dt>
+        <dd data-testid="count-strength">{counters.strength}</dd>
+      </div>
+    </dl>
+  );
+
   return (
     <main className={`page wide deck-editor${narrow ? " narrow-editor" : ""}`}>
       <div className="editor-head">
@@ -286,38 +317,7 @@ function Editor({ initial }: { initial: Deck }) {
 
         <div className="deck-side" data-drop-zone="deck">
           <div className="editor-bar">
-            <dl className="counters" data-testid="counters">
-              <div className="total">
-                <dt>{copy.total}</dt>
-                <dd data-testid="count-total">{counters.total}</dd>
-              </div>
-              <div className={limits && counters.units < limits.valid.minUnits ? "short" : ""}>
-                <dt>{copy.units}</dt>
-                <dd data-testid="count-units">
-                  {counters.units}
-                  {copy.label4}
-                  {limits?.valid.minUnits}
-                </dd>
-              </div>
-              <div
-                className={limits && counters.specials > limits.valid.maxSpecials ? "short" : ""}
-              >
-                <dt>{copy.specials}</dt>
-                <dd data-testid="count-specials">
-                  {counters.specials}
-                  {copy.label4}
-                  {limits?.valid.maxSpecials}
-                </dd>
-              </div>
-              <div
-                className={
-                  limits && counters.strength > limits.competitive.maxUnitStrength ? "over" : ""
-                }
-              >
-                <dt>{copy.strengthLabel}</dt>
-                <dd data-testid="count-strength">{counters.strength}</dd>
-              </div>
-            </dl>
+            {narrow ? counterList : null}
             <div className="editor-actions">
               <span
                 className={`save-state${saving === "idle" && dirty ? " unsaved" : ""}${saving === "error" ? " failed" : ""}`}
@@ -384,6 +384,7 @@ function Editor({ initial }: { initial: Deck }) {
               leader={leader}
               onChoose={(id) => edit("leader", id)}
             />
+            {narrow ? null : counterList}
 
             {deckGroups(cards, cardDef).map((group) => (
               <div key={group.key} className="deck-group">
