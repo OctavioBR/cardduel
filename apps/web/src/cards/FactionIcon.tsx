@@ -2,9 +2,12 @@ import type { FactionId } from "@card-duel/engine";
 
 /**
  * Each Faction's emblem, drawn in `currentColor` on a 24×24 grid:
- * Swarm a honeycomb, Court a masquerade mask, Kingdom a tower, Vikings a double axe, Elves a leaf.
+ * Swarm a honeycomb, Court a masquerade mask, Kingdom a tower, Vikings a double axe, Elves a leaf, Dwarves an anvil and Corsairs an anchor.
  */
 const PATHS: Record<FactionId, string> = {
+  dwarves: "M2 6h8V4h12v5l-5 2-3 3v2l4 2v2H5v-2l4-2v-3L5 11 2 8Z",
+  corsairs:
+    "M12 1a3.5 3.5 0 0 1 1.5 6.66V9H17v2.5h-3.5v7c2-.45 3.55-1.55 4.8-3.3L16 14.5l5.5-3 .5 6-1.7-1C18.6 19.8 16 21.4 12 23c-4-1.6-6.6-3.2-8.3-6.5l-1.7 1 .5-6 5.5 3-2.3.7c1.25 1.75 2.8 2.85 4.8 3.3v-7H7V9h3.5V7.66A3.5 3.5 0 0 1 12 1Zm0 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3Z",
   swarm:
     "M7 2.2 12 5.1 17 2.2 22 5.1v5.8l-5 2.9v5.8l-5 2.9-5-2.9v-5.8l-5-2.9V5.1Z" +
     "M7 4.8 9.8 6.4v3.2L7 11.2 4.2 9.6V6.4Z" +

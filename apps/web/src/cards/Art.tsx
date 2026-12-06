@@ -5,10 +5,13 @@ function hashId(id: string): number {
   return h;
 }
 
-/** The v2 illustrations ship in two sizes for tiles and Card Detail. */
+/** Catalog illustrations ship in two sizes for tiles and Card Detail. */
 export function CardImage({ image, className }: { image: string; className: string }) {
   const src = `/cards/${image}`;
-  const srcSet = image.startsWith("v2/") ? `/cards/thumb/${image} 224w, ${src} 512w` : undefined;
+  const srcSet =
+    image.startsWith("v2/") || image.startsWith("v3/")
+      ? `/cards/thumb/${image} 224w, ${src} 512w`
+      : undefined;
   return (
     <img
       className={className}

@@ -36,6 +36,12 @@ The Faction built around Agile Units and Muster; when the Match starts, after th
 **Vikings**:
 The Faction built around Berserkers, Frenzy and Tight Bond; when Round 3 starts, two random Unit Cards from its player's Discard Pile are Put on the battlefield.
 
+**Dwarves**:
+The mountain stronghold Faction. While its player controls a non-Hero Unit Card on each Row, their Score is 3 higher.
+
+**Corsairs**:
+The seafaring Faction. The first time its player Plays a Weather card in a Match, they draw one card.
+
 **Deck**:
 A player-owned selection of cards for one Faction, complete or not. A player may keep several Decks per Faction.
 _Avoid_: build, list

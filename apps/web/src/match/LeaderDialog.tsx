@@ -8,42 +8,54 @@ import { Overlay } from "./Overlay";
 import { leaderState } from "./PlayerPanel";
 import { PreviewSummary } from "./PreviewSummary";
 
-/** Shows your Leader's ability and its Play Preview; a confirm button uses it. */
+/**
+ * Shows a Leader's ability. For your own Leader it also shows the Play Preview, and a confirm
+ * button uses it; the opponent's Leader is read only.
+ */
 export function LeaderDialog({
+  who,
   view,
   send,
   onClose,
   locked,
 }: {
+  who: "you" | "opponent";
   view: SeatView;
   send: (action: Action) => void;
   onClose: () => void;
   locked: boolean;
 }) {
-  const leader = view.you.leader;
-  const uses = view.legalActions.filter((a) => a.type === "leader");
+  const leader = view[who].leader;
+  const uses = who === "you" ? view.legalActions.filter((a) => a.type === "leader") : [];
   const state = leaderState(leader);
+  const title = who === "you" ? copy.leader : copy.opponentsLeader;
+  const reason =
+    who === "opponent"
+      ? leader.cancelled
+        ? copy.yourLeaderCancelsThisLeader
+        : leader.passive
+          ? copy.aPassiveLeaderItsRuleIs
+          : leader.used
+            ? copy.alreadyUsedThisMatch
+            : null
+      : leader.cancelled
+        ? copy.yourOpponentsLeaderCancelsThis
+        : leader.passive
+          ? copy.aPassiveLeaderItsRuleIs
+          : leader.used
+            ? copy.alreadyUsedThisMatch
+            : view.you.passed
+              ? copy.youHavePassedThisRound
+              : view.turn !== "you"
+                ? copy.waitForYourTurn
+                : copy.nothingToUseItOnRight;
   return (
-    <Overlay title={formatCopy(copy.leader, { p0: cardName(leader.cardId) })} onClose={onClose}>
+    <Overlay title={formatCopy(title, { p0: cardName(leader.cardId) })} onClose={onClose}>
       <div className="leader-dialog">
         <Card cardId={leader.cardId} size="tile" />
         <div className="leader-body">
           <p>{cardText(leader.cardId)}</p>
-          {uses.length === 0 ? (
-            <p className="muted">
-              {leader.cancelled
-                ? copy.yourOpponentsLeaderCancelsThis
-                : leader.passive
-                  ? copy.aPassiveLeaderItsRuleIs
-                  : leader.used
-                    ? copy.alreadyUsedThisMatch
-                    : view.you.passed
-                      ? copy.youHavePassedThisRound
-                      : view.turn !== "you"
-                        ? copy.waitForYourTurn
-                        : copy.nothingToUseItOnRight}
-            </p>
-          ) : null}
+          {uses.length === 0 && reason ? <p className="muted">{reason}</p> : null}
           {uses.map((use) =>
             use.type === "leader" ? (
               <div key={use.row ?? "use"} className="leader-use">

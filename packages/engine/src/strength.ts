@@ -144,5 +144,16 @@ export function totalScore(
   seat: Seat,
   strengths = computeStrengths(state),
 ): number {
-  return ROWS.reduce((sum, row) => sum + rowScore(state, seat, row, strengths), 0);
+  const side = state.sides[seat];
+  const formation =
+    side.faction === "dwarves" &&
+    ROWS.every((row) =>
+      side.rows[row].units.some((uid) => {
+        const def = defOf(state, uid);
+        return def.kind === "unit" && !def.hero;
+      }),
+    );
+  return (
+    (formation ? 3 : 0) + ROWS.reduce((sum, row) => sum + rowScore(state, seat, row, strengths), 0)
+  );
 }

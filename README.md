@@ -22,7 +22,7 @@ These pages exist only in the Vite dev server (`import.meta.env.DEV`); productio
 | Parameter | Values | Default |
 |---|---|---|
 | `seed` | Any number. The same seed and the same actions give the same Match. | `1` |
-| `deck` | `plain`: plain Units only. `starter`: the v1 Starter Decks, Swarm against Court. `v2`: the v2 Starter Decks, Kingdom against Vikings. `elves`: the v2 Starter Decks, Elves against Vikings. | `plain` |
+| `deck` | `plain`: plain Units only. `starter`: the v2 Starter Decks, Swarm against Court. `v2`: the v2 Starter Decks, Kingdom against Vikings. `elves`: the v2 Starter Decks, Elves against Vikings. `v3`: Dwarves against Corsairs. | `plain` |
 | `scenario` | A fixed board for working on one part of the Match UI; when set, `seed` and `deck` are ignored. `scorch`, `horn` and `medic`, or `leader-<kind>` for a Leader ability: `playWeatherFromDeck`, `clearWeather`, `hornRow`, `scorchRow`, `returnFromDiscard`, `drawChosenFromDeck`, `lookAtOpponentHand`. | none |
 
 Examples: `/dev/local?seed=7&deck=starter`, `/dev/local?deck=elves`, `/dev/local?scenario=leader-hornRow`.

@@ -8,7 +8,7 @@ import {
   weatherInDeck,
 } from "./leader";
 import { playableRows } from "./legal";
-import { medicTargets, playUnit, ref } from "./play";
+import { medicTargets, playSpecial, playUnit, ref } from "./play";
 import { shuffle } from "./rng";
 import { type MatchState, opponent, type PendingChoice } from "./state";
 import { defOf } from "./strength";
@@ -70,14 +70,7 @@ export function resolveChoice(
     case "leaderWeather": {
       if (action.cardId === undefined) throw new Error("Needs a card id");
       const uid = takeFromDeck(state, pending.seat, action.cardId);
-      state.weather.push(uid);
-      events.push({
-        type: "cardPlayed",
-        seat: pending.seat,
-        card: ref(state, uid),
-        zone: "weather",
-        via: "leader",
-      });
+      playSpecial(state, pending.seat, uid, events, "leader");
       return;
     }
     case "leaderReturn": {

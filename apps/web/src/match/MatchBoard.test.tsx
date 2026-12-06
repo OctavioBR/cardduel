@@ -2,6 +2,8 @@ import { DEV_PLAIN_CARDS, devPlainDeck } from "@card-duel/catalog";
 import { applyAction, createMatch, type MatchState, type Seat, viewFor } from "@card-duel/engine";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { FactionDialog } from "./FactionDialog";
+import { LeaderDialog } from "./LeaderDialog";
 import { MatchBoard } from "./MatchBoard";
 import { targetsFor } from "./targets";
 
@@ -31,6 +33,29 @@ describe("MatchBoard", () => {
     expect(html.match(/data-testid="hand-card"/g)).toHaveLength(10);
     expect(html).toContain("Your Turn");
     expect(html).toContain("Pass");
+  });
+
+  it("shows the Match result and each Round's Scores beside the battlefield, not in a dialog", () => {
+    const view = {
+      ...viewFor(state, 0),
+      phase: "ended" as const,
+      turn: null,
+      legalActions: [],
+      result: { outcome: "win" as const, winner: 0 as Seat, reason: "gems" as const },
+      rounds: [
+        { scores: { you: 21, opponent: 17 }, winner: "you" as const },
+        { scores: { you: 9, opponent: 30 }, winner: "opponent" as const },
+        { scores: { you: 25, opponent: 24 }, winner: "you" as const },
+      ],
+    };
+    const html = renderToStaticMarkup(<MatchBoard view={view} send={() => {}} />);
+    expect(html).not.toContain('role="dialog"');
+    expect(html.match(/data-testid="row-/g)).toHaveLength(6);
+    expect(html).toContain("You won the Match");
+    expect(html).toContain("Round 3");
+    expect(html.match(/class="round-won who-you"/g)).toHaveLength(2);
+    expect(html.match(/class="round-won who-opponent">30/g)).toHaveLength(1);
+    expect(html).not.toContain("pass-button");
   });
 
   it("takes playable Rows only from the view's legal actions", () => {
@@ -68,5 +93,25 @@ describe("MatchBoard", () => {
     const choosing = renderToStaticMarkup(<MatchBoard view={viewFor(asking, 0)} send={() => {}} />);
     expect(choosing).toContain("Choose who takes the first Turn to start the Match.");
     expect(choosing.match(/first-turn-option f-/g)).toHaveLength(2);
+  });
+});
+
+describe("board info dialogs", () => {
+  it("explains either player's Faction ability", () => {
+    const html = renderToStaticMarkup(
+      <FactionDialog who="opponent" faction="court" onClose={() => {}} />,
+    );
+    expect(html).toContain("Opponent&#x27;s Faction: Court");
+    expect(html).toContain("You win tied Rounds.");
+  });
+
+  it("shows the opponent's Leader read only", () => {
+    const view = viewFor(state, state.turn as Seat);
+    const html = renderToStaticMarkup(
+      <LeaderDialog who="opponent" view={view} send={() => {}} onClose={() => {}} locked={false} />,
+    );
+    expect(html).toContain("Opponent&#x27;s Leader:");
+    expect(html).not.toContain("Use Leader ability");
+    expect(html).not.toContain("Wait for your Turn");
   });
 });

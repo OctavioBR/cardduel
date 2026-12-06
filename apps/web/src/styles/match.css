@@ -95,6 +95,12 @@
 .leader-chip.f-elves {
   --tint: var(--cd-elves);
 }
+.leader-chip.f-dwarves {
+  --tint: var(--cd-dwarves);
+}
+.leader-chip.f-corsairs {
+  --tint: var(--cd-corsairs);
+}
 .leader-state {
   font-size: 9px;
   text-transform: uppercase;
@@ -153,6 +159,12 @@
 }
 .player-panel.f-elves .total-score {
   color: var(--cd-elves);
+}
+.player-panel.f-dwarves .total-score {
+  color: var(--cd-dwarves);
+}
+.player-panel.f-corsairs .total-score {
+  color: var(--cd-corsairs);
 }
 .passed {
   color: var(--cd-text);
@@ -333,6 +345,12 @@
 .pile.f-elves {
   --tint: var(--cd-elves);
 }
+.pile.f-dwarves {
+  --tint: var(--cd-dwarves);
+}
+.pile.f-corsairs {
+  --tint: var(--cd-corsairs);
+}
 .first-turn-options {
   display: flex;
   flex-direction: column;
@@ -373,6 +391,14 @@
 .first-turn-option.f-elves {
   --tint: var(--cd-elves);
   --ink: var(--cd-elves-ink);
+}
+.first-turn-option.f-dwarves {
+  --tint: var(--cd-dwarves);
+  --ink: var(--cd-dwarves-ink);
+}
+.first-turn-option.f-corsairs {
+  --tint: var(--cd-corsairs);
+  --ink: var(--cd-corsairs-ink);
 }
 .first-turn-option[aria-pressed="true"] {
   background: var(--tint);
@@ -743,6 +769,57 @@ button.danger {
 .match-end p {
   margin: 0;
 }
+/* The Match result sits in the sidebar so the final battlefield stays in view. */
+.match-end {
+  width: 100%;
+  color: var(--cd-text);
+  outline: none;
+}
+.match-end-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cd-muted);
+}
+.match-end .muted {
+  font-size: 12px;
+  color: var(--cd-muted);
+}
+.match-end-rounds {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.match-end-rounds th,
+.match-end-rounds td {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--cd-line);
+}
+.match-end-rounds thead th {
+  font-size: 11px;
+}
+.match-end-rounds tbody th {
+  text-align: left;
+  font-weight: 400;
+  color: var(--cd-muted);
+}
+.match-end-rounds td {
+  text-align: center;
+  color: var(--cd-muted);
+}
+.match-end-rounds td.round-won {
+  font-weight: 800;
+  font-size: 15px;
+}
+.match-end-rounds td.round-won.who-you {
+  color: var(--cd-raised);
+}
+.match-end-rounds td.round-won.who-opponent {
+  color: var(--cd-lowered);
+}
 .round-scores {
   display: flex;
   gap: 32px;
@@ -756,13 +833,20 @@ button.danger {
   color: var(--cd-muted);
 }
 .match-end-result {
-  font-size: 34px;
+  font-size: 22px;
   font-weight: 800;
+  line-height: 1.15;
 }
 .match-end-actions {
   display: flex;
   gap: 10px;
   justify-content: center;
+}
+.match-end .match-end-actions {
+  width: 100%;
+}
+.match-end .match-end-actions button {
+  flex: 1;
 }
 .forfeit-button {
   align-self: flex-start;
@@ -903,4 +987,46 @@ button.last-action[aria-expanded="true"] {
   place-items: center;
   color: var(--cd-text);
   font-size: 24px;
+}
+
+.panel-faction {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.panel-faction .faction-icon {
+  width: 1em;
+  height: 1em;
+}
+button.panel-faction {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+button.panel-faction:hover {
+  text-decoration-style: solid;
+}
+.faction-dialog {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  max-width: 26rem;
+}
+.faction-dialog .faction-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  color: var(--tint);
+}
+.faction-dialog p {
+  margin: 0;
+  color: var(--cd-text);
+  font-weight: 400;
+  line-height: 1.4;
 }

@@ -165,7 +165,7 @@ button:disabled {
     padding-inline: 0.25rem;
   }
   .gallery-groups h2 {
-    scroll-margin-top: 7rem;
+    scroll-margin-top: 10.5rem;
   }
 }
 
@@ -381,6 +381,14 @@ button.link {
 :is(.faction-ink, .deck-option).f-elves {
   --tint: var(--cd-elves);
   --ink: var(--cd-elves-ink);
+}
+:is(.faction-ink, .deck-option).f-dwarves {
+  --tint: var(--cd-dwarves);
+  --ink: var(--cd-dwarves-ink);
+}
+:is(.faction-ink, .deck-option).f-corsairs {
+  --tint: var(--cd-corsairs);
+  --ink: var(--cd-corsairs-ink);
 }
 .faction-ink {
   color: var(--ink);
@@ -842,6 +850,12 @@ button.outline:hover:not(:disabled) {
 .tab.f-elves {
   --tint: var(--cd-elves);
 }
+.tab.f-dwarves {
+  --tint: var(--cd-dwarves);
+}
+.tab.f-corsairs {
+  --tint: var(--cd-corsairs);
+}
 .tab .faction-icon {
   flex: none;
   width: 1.15rem;
@@ -925,7 +939,8 @@ button.outline:hover:not(:disabled) {
   border: 1px solid var(--cd-line);
   background: var(--cd-panel);
   color: var(--cd-text);
-  max-width: 100%;
+  width: 100%;
+  box-sizing: border-box;
 }
 /* Choosing a Deck for a Seat: each Deck in its Faction's colour. */
 .deck-choices {
@@ -961,6 +976,14 @@ button.outline:hover:not(:disabled) {
   background: var(--cd-elves);
   color: #fff;
 }
+.deck-choice.f-dwarves {
+  background: var(--cd-dwarves);
+  color: #111;
+}
+.deck-choice.f-corsairs {
+  background: var(--cd-corsairs);
+  color: #111;
+}
 .deck-choice:hover {
   filter: brightness(1.1);
 }
@@ -994,49 +1017,49 @@ button.outline:hover:not(:disabled) {
   background: var(--cd-elves);
   color: #fff;
 }
-.editor-actions {
-  margin-left: auto;
+.faction-badge.f-dwarves {
+  background: var(--cd-dwarves);
+  color: #111;
+}
+.faction-badge.f-corsairs {
+  background: var(--cd-corsairs);
+  color: #111;
+}
+/* Deck builder (#132): the pool beside a sticky Deck column, whose Deck list scrolls on its
+   own. Below 48rem the two are tabs ("Cards", "My Deck") over a summary bar at the foot. */
+.deck-name {
+  flex: 1 1 12rem;
+  max-width: 24rem;
+  min-width: 0;
+}
+.editor-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(20rem, 2fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+.pool {
+  min-width: 0;
+}
+.pool[hidden],
+.deck-panel[hidden] {
+  display: none;
+}
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.filter-line {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
   align-items: center;
 }
-.save-state {
-  font-size: 0.85rem;
-  color: var(--cd-muted);
-}
-.save-state.unsaved {
-  color: var(--cd-warning);
-}
-/* Card pool and Deck side by side, half the width each; stacked on narrow screens. */
-.editor-columns {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-  align-items: start;
-}
-@media (max-width: 48rem) {
-  .editor-columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-.pool {
+.page .pool-search {
+  flex: 1 1 12rem;
   min-width: 0;
-}
-.deck-panel {
-  min-width: 0;
-  background: var(--cd-panel);
-  border-radius: 10px;
-  padding: 0.75rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-bottom: 0.75rem;
 }
 .filters select {
   font: inherit;
@@ -1044,11 +1067,44 @@ button.outline:hover:not(:disabled) {
   color: var(--cd-text);
   border: 1px solid var(--cd-line);
   border-radius: var(--cd-radius);
-  padding: 0.25rem;
+  padding: 0.5rem;
 }
-.tile-grid {
+/* Quick filters wrap onto another line rather than scroll sideways. */
+.chip-group {
   display: flex;
   flex-wrap: wrap;
+  gap: 0.35rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  color: var(--cd-muted);
+}
+.chip:hover {
+  color: var(--cd-text);
+}
+.chip[aria-pressed="true"] {
+  background: var(--cd-text);
+  border-color: var(--cd-text);
+  color: #111;
+  font-weight: 700;
+}
+.pool .hint {
+  margin: 0 0 0.6rem;
+  font-size: 0.8rem;
+}
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
   gap: 0.5rem;
 }
 .tile {
@@ -1056,7 +1112,13 @@ button.outline:hover:not(:disabled) {
   border: 0;
   background: none;
   border-radius: var(--cd-radius);
-  touch-action: none;
+  touch-action: manipulation;
+}
+/* Tiles fill their grid column at the printed card's proportions. */
+.tile .cd-tile {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 7;
 }
 .tile:hover:not(:disabled) {
   outline: 2px solid var(--cd-text);
@@ -1064,10 +1126,163 @@ button.outline:hover:not(:disabled) {
 .tile.spent {
   filter: grayscale(1) brightness(0.6);
 }
+.deck-side {
+  min-width: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: var(--cd-panel);
+  border: 1px solid var(--cd-line);
+  border-radius: 10px;
+}
+/* The Deck list grows with its cards and scrolls with the page, so it is never cut off. */
+.deck-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.editor-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.editor-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: flex-end;
+}
+.save-state {
+  margin-right: auto;
+  font-size: 0.85rem;
+  color: var(--cd-muted);
+}
+.save-state.unsaved {
+  color: var(--cd-warning);
+}
+.save-state.failed {
+  color: var(--cd-lowered);
+}
+.editor-actions .primary {
+  background: var(--cd-text);
+  border-color: var(--cd-text);
+  color: #111;
+  font-weight: 700;
+}
+.counters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 0;
+}
+/* Value above label; the label stays first for screen readers. */
+.counters div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  padding: 0.4rem 0.25rem;
+  background: var(--cd-bg);
+  border-radius: var(--cd-radius);
+}
+.counters dt {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cd-muted);
+}
+.counters dd {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.counters .short dd {
+  color: var(--cd-lowered);
+}
+.counters .over dd {
+  color: var(--cd-warning);
+}
+.deck-status:empty {
+  display: none;
+}
+.deck-status p {
+  margin: 0.15rem 0;
+  font-size: 0.9rem;
+}
+.deck-verdict {
+  font-size: 0.85rem;
+  color: var(--cd-raised);
+  font-weight: 700;
+}
+.deck-status .problem {
+  color: var(--cd-lowered);
+}
+.deck-status .warning {
+  color: var(--cd-warning);
+}
+.leader-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.leader-card {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: start;
+  padding: 0.6rem;
+  background: var(--cd-bg);
+  border-radius: 8px;
+  box-shadow: inset 3px 0 0 var(--tint);
+}
+.leader-thumb {
+  width: 3.5rem;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--cd-radius);
+  background: var(--cd-card-2);
+}
+.leader-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+.leader-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cd-muted);
+}
+.leader-name {
+  font-family: var(--cd-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.leader-text {
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: var(--cd-muted);
+}
+.leader-change {
+  padding: 0.3rem 0.75rem;
+  font-size: 0.85rem;
+}
+.leader-change[aria-expanded="true"] {
+  background: var(--cd-text);
+  color: #111;
+}
 .leader-picker {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+  margin: 0;
   border: 1px solid var(--cd-line);
   border-radius: var(--cd-radius);
 }
@@ -1088,6 +1303,12 @@ button.outline:hover:not(:disabled) {
   border-radius: var(--cd-radius);
   object-fit: cover;
 }
+/* Square crops of card art. Portrait art keeps its upper part, where faces are. */
+.leader-portrait,
+.leader-thumb .cd-art-img,
+.deck-thumb .cd-art-img {
+  object-position: 50% 25%;
+}
 .leader-option {
   display: flex;
   flex-direction: column;
@@ -1104,50 +1325,206 @@ button.outline:hover:not(:disabled) {
 .leader-picker label.chosen {
   background: #ffffff14;
 }
-.counters {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
-  gap: 0.5rem;
-  margin: 0;
-}
-.counters div {
-  background: var(--cd-bg);
-  border-radius: var(--cd-radius);
-  padding: 0.4rem 0.6rem;
-}
-.counters dt {
-  font-size: 0.75rem;
-  color: var(--cd-muted);
-}
-.counters dd {
-  margin: 0;
-  font-size: 1.3rem;
-  font-weight: 800;
-}
-.counters .short dd {
-  color: var(--cd-lowered);
-}
-.deck-status p {
-  margin: 0.15rem 0;
-  font-size: 0.9rem;
-}
-.deck-status .ok {
-  color: var(--cd-raised);
-  font-weight: 700;
-}
-.deck-status .problem {
-  color: var(--cd-lowered);
-}
-.deck-status .warning {
-  color: var(--cd-warning);
-}
 .deck-group h3 {
   display: flex;
   align-items: center;
-  gap: 0.3rem;
-  margin: 0.5rem 0 0.4rem;
-  font-size: 0.9rem;
+  gap: 0.4rem;
+  margin: 0.25rem 0 0.4rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--cd-muted);
+}
+.deck-group-size {
+  font-variant-numeric: tabular-nums;
+}
+.deck-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.deck-row {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) auto;
+  gap: 0.65rem;
+  align-items: center;
+  padding: 0.35rem;
+  background: var(--cd-bg);
+  border: 1px solid var(--cd-line);
+  border-radius: 8px;
+}
+@media (pointer: fine) {
+  .deck-row {
+    cursor: grab;
+  }
+  .deck-row button {
+    cursor: pointer;
+  }
+}
+.deck-thumb {
+  position: relative;
+  width: 3rem;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--tint) 70%, transparent);
+  border-radius: var(--cd-radius);
+  background: var(--cd-card-2);
+}
+.deck-thumb-strength {
+  position: absolute;
+  left: 2px;
+  bottom: 2px;
+  min-width: 1.1rem;
+  padding: 0 0.2rem;
+  box-sizing: border-box;
+  border-radius: 4px;
+  background: #000c;
+  color: var(--cd-text);
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1.15rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.deck-row.hero .deck-thumb-strength {
+  background: var(--cd-text);
+  color: #111;
+}
+.deck-thumb-strength.special {
+  display: grid;
+  place-items: center;
+  height: 1.15rem;
+  padding: 0;
+}
+.deck-thumb-icons {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: flex;
+  gap: 1px;
+  color: var(--cd-text);
+  filter: drop-shadow(0 0 1.5px #000) drop-shadow(0 0 1px #000);
+}
+.deck-thumb-icons > * {
+  display: block;
+}
+.deck-row-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+.deck-row-name,
+.deck-row-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.deck-row-name {
+  font-weight: 700;
+}
+.deck-row-text {
+  font-size: 0.8rem;
+  color: var(--cd-muted);
+}
+.deck-row-copies {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.deck-row .step {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+}
+.deck-row-count {
+  min-width: 1.75rem;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.editor-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+  padding: 0.25rem;
+  background: var(--cd-panel);
+  border: 1px solid var(--cd-line);
+  border-radius: 10px;
+}
+.editor-tabs [role="tab"] {
+  padding: 0.6rem;
+  border: 0;
+  background: none;
+  color: var(--cd-muted);
+  font-weight: 700;
+}
+.editor-tabs [role="tab"][aria-selected="true"] {
+  background: var(--cd-text);
+  color: #111;
+}
+@media (max-width: 48rem) {
+  .deck-editor.page {
+    padding-bottom: calc(8rem + env(safe-area-inset-bottom, 0px));
+  }
+  .editor-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* The column's parts lay out on their own: the bar at the foot, the Deck as a tab. */
+  .deck-side {
+    display: contents;
+  }
+  .editor-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    gap: 0.4rem;
+    padding: 0.5rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    background: var(--cd-panel);
+    border-top: 1px solid var(--cd-line);
+    box-shadow: 0 -8px 24px #0008;
+  }
+  .counters div {
+    padding: 0.15rem;
+    background: none;
+  }
+  .counters dd {
+    font-size: 1.05rem;
+  }
+  .editor-actions button {
+    padding: 0.4rem 0.9rem;
+  }
+  .chip {
+    gap: 0.25rem;
+    padding: 0.3rem 0.55rem;
+    font-size: 0.8rem;
+  }
+  .chip-group.rows {
+    width: 100%;
+    gap: 0.25rem;
+  }
+  .chip-group.rows .chip {
+    flex: 1 1 auto;
+  }
+  /* The Row symbols are decoration; without them the five Row chips fit one phone line. */
+  .chip-group.rows .chip > [aria-hidden="true"] {
+    display: none;
+  }
+  .tile-grid {
+    grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
+  }
 }
 .tile-ghost {
   position: fixed;

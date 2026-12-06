@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const version = process.argv[2] ?? "v2";
+const version = process.argv[2] ?? "v3";
 const dir = join(dirname(fileURLToPath(import.meta.url)), "..", "data", version);
 const read = (file) => JSON.parse(readFileSync(join(dir, file), "utf8"));
 const cards = read("cards.json");
@@ -33,7 +33,7 @@ const cell = (s) => String(s).replaceAll("|", "\\|");
 
 const out = [];
 out.push(`# Card Catalog ${version}`, "");
-for (const faction of ["swarm", "court", "kingdom", "vikings", "elves", "neutral"]) {
+for (const faction of [...Object.keys(starter), "neutral"]) {
   const title = faction[0].toUpperCase() + faction.slice(1);
   const units = cards.filter((c) => c.faction === faction && c.kind === "unit");
   const specials = cards.filter((c) => c.faction === faction && c.kind === "special");

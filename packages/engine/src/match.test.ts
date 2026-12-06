@@ -13,6 +13,7 @@ import {
   startMatch,
   unit,
 } from "./testing/fixtures";
+import { viewFor } from "./view";
 
 const FIVE = unit("five", 5, "close");
 const THREE = unit("three", 3, "ranged");
@@ -214,6 +215,30 @@ describe("Rounds and Gems", () => {
       ok: false,
       rejection: { code: "match_over" },
     });
+  });
+
+  it("records each Round's Scores and leaves the last Round's battlefield in place", () => {
+    let state = started();
+    const a = state.turn as Seat;
+    const b = opponent(a);
+    ({ state } = playCard(state, a, "five"));
+    ({ state } = playCard(state, b, "three"));
+    ({ state } = act(state, a, { type: "pass" }));
+    ({ state } = act(state, b, { type: "pass" })); // a wins round 1 and starts round 2
+    ({ state } = playCard(state, a, "five"));
+    ({ state } = act(state, b, { type: "pass" }));
+    const { state: end, events } = act(state, a, { type: "pass" });
+    expect(end.phase).toBe("ended");
+    expect(end.rounds).toEqual([
+      { scores: seatScores(a, 5, 3), winner: a },
+      { scores: seatScores(a, 5, 0), winner: a },
+    ]);
+    expect(events.some((e) => e.type === "cardsDiscarded")).toBe(false);
+    expect(end.sides[a].rows.close.units).toHaveLength(1);
+    expect(viewFor(end, b).rounds).toEqual([
+      { scores: { you: 3, opponent: 5 }, winner: "opponent" },
+      { scores: { you: 0, opponent: 5 }, winner: "opponent" },
+    ]);
   });
 
   it("both losing their last Gem in the same Round is a Draw", () => {

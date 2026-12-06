@@ -2,20 +2,29 @@ import type { CardDefinition, FactionId, RowId, UnitAbility } from "@card-duel/e
 import { cardName } from "../cards/strings";
 import copy from "../strings/en.json";
 
-export type TypeFilter = "all" | "unit" | "hero" | "special";
-export type RowFilter = "all" | RowId;
-export type AbilityFilter = "all" | UnitAbility;
+export type RowFilter = "all" | RowId | "special";
+export type OriginFilter = "all" | "faction" | "neutral";
+export type AbilityFilter = "all" | "hero" | UnitAbility;
 
-/** The Scorch filter covers every on-play Scorch a Unit can carry. */
 const FILTER_MATCHES: Partial<Record<UnitAbility, UnitAbility[]>> = {
   scorch: ["scorch", "battlefieldScorch"],
 };
 
 export interface PoolFilters {
   row: RowFilter;
-  type: TypeFilter;
+  origin: OriginFilter;
   ability: AbilityFilter;
+  search: string;
+  hideUsedUp: boolean;
 }
+
+export const NO_FILTERS: PoolFilters = {
+  row: "all",
+  origin: "all",
+  ability: "all",
+  search: "",
+  hideUsedUp: false,
+};
 
 /**
  * Deck builder order: Units by Strength, highest first, then by name; Special Cards after
@@ -30,33 +39,43 @@ export function compareCards(a: CardDefinition, b: CardDefinition): number {
   return cardName(a.id).localeCompare(cardName(b.id));
 }
 
+function matchesRow(c: CardDefinition, row: RowFilter): boolean {
+  if (row === "all") return true;
+  if (row === "special") return c.kind === "special";
+  if (c.kind !== "unit") return false;
+  return c.abilities.includes("agile") ? row === "close" || row === "ranged" : c.row === row;
+}
+
+function matchesAbility(c: CardDefinition, ability: AbilityFilter): boolean {
+  if (ability === "all") return true;
+  if (c.kind !== "unit") return false;
+  if (ability === "hero") return c.hero;
+  const matches = FILTER_MATCHES[ability] ?? [ability];
+  return matches.some((a) => c.abilities.includes(a));
+}
+
 /**
  * The pool for a Faction: its cards plus Neutral Cards (no Leaders, no Side Deck cards),
- * filtered and sorted.
+ * filtered and sorted. `copies` counts what the Deck already holds, for Hide used up.
  */
 export function poolCards(
   cards: CardDefinition[],
   faction: FactionId,
   filters: PoolFilters,
+  copies: Map<string, number> = new Map(),
 ): CardDefinition[] {
+  const search = filters.search.trim().toLocaleLowerCase();
   return cards
     .filter((c) => c.kind !== "leader" && (c.faction === faction || c.faction === "neutral"))
     .filter((c) => !(c.kind === "unit" && c.sideDeck))
-    .filter((c) => {
-      if (filters.type === "special" && c.kind !== "special") return false;
-      if (filters.type === "unit" && !(c.kind === "unit" && !c.hero)) return false;
-      if (filters.type === "hero" && !(c.kind === "unit" && c.hero)) return false;
-      if (filters.row !== "all") {
-        if (c.kind !== "unit") return false;
-        const rows = c.abilities.includes("agile") ? ["close", "ranged"] : [c.row];
-        if (!rows.includes(filters.row)) return false;
-      }
-      if (filters.ability !== "all") {
-        const matches = FILTER_MATCHES[filters.ability] ?? [filters.ability];
-        if (!(c.kind === "unit" && matches.some((a) => c.abilities.includes(a)))) return false;
-      }
-      return true;
-    })
+    .filter(
+      (c) =>
+        filters.origin === "all" || (filters.origin === "neutral") === (c.faction === "neutral"),
+    )
+    .filter((c) => matchesRow(c, filters.row))
+    .filter((c) => matchesAbility(c, filters.ability))
+    .filter((c) => !search || cardName(c.id).toLocaleLowerCase().includes(search))
+    .filter((c) => !filters.hideUsedUp || (copies.get(c.id) ?? 0) < c.maxCopies)
     .sort(compareCards);
 }
 
@@ -68,33 +87,40 @@ export function countCopies(cards: string[]): Map<string, number> {
 }
 
 export interface DeckCounters {
+  total: number;
   units: number;
   specials: number;
   strength: number;
-  heroes: number;
 }
 
 export function deckCounters(
   cards: string[],
   lookup: (id: string) => CardDefinition | undefined,
 ): DeckCounters {
-  const out = { units: 0, specials: 0, strength: 0, heroes: 0 };
+  const out = { total: cards.length, units: 0, specials: 0, strength: 0 };
   for (const id of cards) {
     const def = lookup(id);
     if (def?.kind === "unit") {
       out.units++;
       out.strength += def.strength;
-      if (def.hero) out.heroes++;
     } else if (def?.kind === "special") out.specials++;
   }
   return out;
 }
 
+export type DeckGroupKey = RowId | "special";
+
 /** The Deck grouped by Row (Special Cards last), each group in builder order. */
 export function deckGroups(
   cards: string[],
   lookup: (id: string) => CardDefinition | undefined,
-): { key: RowId | "special"; label: string; entries: { def: CardDefinition; count: number }[] }[] {
+): {
+  key: DeckGroupKey;
+  label: string;
+  /** Cards in the group, every copy counted. */
+  size: number;
+  entries: { def: CardDefinition; count: number }[];
+}[] {
   const counts = countCopies(cards);
   const defs = [...counts.keys()]
     .map(lookup)
@@ -107,11 +133,11 @@ export function deckGroups(
     { key: "special", label: copy.specialCards },
   ] as const;
   return groups
-    .map((g) => ({
-      ...g,
-      entries: defs
+    .map((g) => {
+      const entries = defs
         .filter((d) => (d.kind === "unit" ? d.row === g.key : g.key === "special"))
-        .map((def) => ({ def, count: counts.get(def.id) ?? 0 })),
-    }))
+        .map((def) => ({ def, count: counts.get(def.id) ?? 0 }));
+      return { ...g, size: entries.reduce((n, e) => n + e.count, 0), entries };
+    })
     .filter((g) => g.entries.length > 0);
 }

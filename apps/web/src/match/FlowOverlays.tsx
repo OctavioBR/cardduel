@@ -1,6 +1,6 @@
-import type { Action, MatchEvent, Seat, SeatView } from "@card-duel/engine";
+import type { Action, MatchEvent, RoundView, Seat, SeatView } from "@card-duel/engine";
 import { formatCopy } from "@card-duel/strings";
-import { Fragment, type ReactNode, useCallback, useEffect, useState } from "react";
+import { Fragment, type ReactNode, useCallback, useEffect, useId, useState } from "react";
 import { Card } from "../cards/Card";
 import { FACTION_NAME } from "../cards/factions";
 import { cardName } from "../cards/strings";
@@ -289,7 +289,11 @@ export function RoundResultOverlay({
   );
 }
 
-export function MatchEndOverlay({
+/**
+ * The Match result, in the sidebar instead of a dialog so the final battlefield stays in view:
+ * who won, why, and each Round's Scores, with the winning Score marked.
+ */
+export function MatchEndPanel({
   view,
   onRematch,
   onLeave,
@@ -301,6 +305,8 @@ export function MatchEndOverlay({
   /** Where a Rematch stands (offered, waiting, declined), shown above the actions. */
   rematchStatus?: string | null | undefined;
 }) {
+  const headingId = useId();
+  const focusRef = useFocusOnMount<HTMLElement>();
   const result = view.result;
   if (!result) return null;
   const won = result.outcome === "win" && result.winner === view.seat;
@@ -318,35 +324,74 @@ export function MatchEndOverlay({
         : result.outcome === "draw"
           ? copy.bothPlayersLostTheirLastGem
           : null;
+  const score = (round: RoundView, who: "you" | "opponent") =>
+    round.winner === who ? (
+      <td className={`round-won who-${who}`}>
+        {round.scores[who]}
+        <span className="visually-hidden">{copy.wonTheRound}</span>
+      </td>
+    ) : (
+      <td>{round.scores[who]}</td>
+    );
   return (
-    <Overlay title={copy.matchOver}>
-      <div className="match-end">
-        <p className="match-end-result" role="status" data-testid="result">
-          {text}
+    <section
+      className="match-end"
+      aria-labelledby={headingId}
+      tabIndex={-1}
+      ref={focusRef}
+      data-testid="match-end"
+    >
+      {/* Takes the Turn label's place, so it keeps its test id. */}
+      <h2 id={headingId} className="match-end-title" data-testid="turn">
+        {copy.matchOver}
+      </h2>
+      <p
+        className={`match-end-result${result.outcome === "draw" ? "" : won ? " who-you" : " who-opponent"}`}
+        role="status"
+        data-testid="result"
+      >
+        {text}
+      </p>
+      {reason ? <p className="muted">{reason}</p> : null}
+      {view.rounds.length > 0 ? (
+        <table className="match-end-rounds" data-testid="round-scores">
+          <thead>
+            <tr>
+              <td />
+              <th scope="col" className="who-you">
+                {copy.you2}
+              </th>
+              <th scope="col" className="who-opponent">
+                {copy.opponent2}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {view.rounds.map((round, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: Rounds only ever append.
+              <tr key={i}>
+                <th scope="row">{formatCopy(copy.roundNumber, { p0: i + 1 })}</th>
+                {score(round, "you")}
+                {score(round, "opponent")}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : null}
+      {rematchStatus ? (
+        <p role="status" data-testid="rematch-status" className="rematch-status">
+          {rematchStatus}
         </p>
-        {reason ? <p className="muted">{reason}</p> : null}
-        <p className="muted">
-          {copy.gemsLeftYou}
-          {view.you.gems}
-          {copy.yourOpponent}
-          {view.opponent.gems}
-          {copy.label2}
-        </p>
-        {rematchStatus ? (
-          <p role="status" data-testid="rematch-status" className="rematch-status">
-            {rematchStatus}
-          </p>
-        ) : null}
-        <div className="match-end-actions">
-          <button type="button" className="primary" onClick={onRematch} disabled={!onRematch}>
-            {copy.rematch}
-          </button>
-          <button type="button" onClick={onLeave}>
-            {copy.leave}
-          </button>
-        </div>
+      ) : null}
+      <div className="match-end-actions">
+        <button type="button" className="primary" onClick={onRematch} disabled={!onRematch}>
+          {copy.rematch}
+        </button>
+        <button type="button" onClick={onLeave}>
+          {copy.leave}
+        </button>
       </div>
-    </Overlay>
+    </section>
   );
 }
 

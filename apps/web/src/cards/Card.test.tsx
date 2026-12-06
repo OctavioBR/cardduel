@@ -21,7 +21,7 @@ describe("Card", () => {
     }
   });
 
-  it("ships an illustration for every v2 card and a distinct image for each Unit copy", () => {
+  it("ships an illustration for every current card and a distinct image for each Unit copy", () => {
     for (const def of cards) {
       const images = [def.image, ...(def.kind === "unit" ? (def.alternateImages ?? []) : [])];
       expect(new Set(images).size, def.id).toBe(def.kind === "unit" ? def.maxCopies : 1);

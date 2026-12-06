@@ -5,7 +5,16 @@
  */
 export type CardId = string;
 
-export type FactionId = "swarm" | "court" | "kingdom" | "vikings" | "elves";
+export const FACTIONS = [
+  "swarm",
+  "court",
+  "kingdom",
+  "vikings",
+  "elves",
+  "dwarves",
+  "corsairs",
+] as const;
+export type FactionId = (typeof FACTIONS)[number];
 export type CardFaction = FactionId | "neutral";
 
 export const ROWS = ["close", "ranged", "siege"] as const;

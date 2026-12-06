@@ -45,6 +45,7 @@ export function createMatch(setup: MatchSetup): { state: MatchState; events: Mat
     turn: null,
     actionCount: 0,
     result: null,
+    rounds: [],
   };
 
   for (const seat of SEATS) {

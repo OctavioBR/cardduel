@@ -32,13 +32,15 @@ for (const scale of [1, 2]) {
 test("the gallery menu jumps to every Faction and Neutral Cards", async ({ page }) => {
   await page.goto("/dev/cards");
   const menu = page.getByRole("navigation", { name: "Jump to cards" });
-  await expect(menu.getByRole("link")).toHaveCount(6);
+  await expect(menu.getByRole("link")).toHaveCount(8);
   for (const [name, faction] of [
     ["Swarm", "swarm"],
     ["Court", "court"],
     ["Kingdom", "kingdom"],
     ["Vikings", "vikings"],
     ["Elves", "elves"],
+    ["Dwarves", "dwarves"],
+    ["Corsairs", "corsairs"],
     ["Neutral Cards", "neutral"],
   ]) {
     const group = page.getByRole("region", { name, exact: true });

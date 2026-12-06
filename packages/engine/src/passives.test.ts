@@ -1,7 +1,19 @@
 import { describe, expect, it } from "vitest";
 import type { MatchEvent } from "./events";
+import { previewFor } from "./preview";
 import type { DeckSpec, MatchState, Seat, Uid } from "./state";
-import { act, deck, place, repeat, setup, startMatch, toHand, unit } from "./testing/fixtures";
+import { totalScore } from "./strength";
+import {
+  act,
+  deck,
+  place,
+  repeat,
+  setup,
+  special,
+  startMatch,
+  toHand,
+  unit,
+} from "./testing/fixtures";
 
 const CARDS = [
   unit("knight", 6, "close"),
@@ -122,5 +134,49 @@ describe("Court", () => {
     const { state: next, events } = endRound(state, a, b);
     expect(events.some((e) => e.type === "factionPassive")).toBe(false);
     expect([next.sides[0].gems, next.sides[1].gems]).toEqual([1, 1]);
+  });
+});
+
+describe("Dwarves", () => {
+  it("counts all three occupied Rows for Score, excluding Heroes and updating after removal", () => {
+    const { state, a } = board(["dwarves", "court"]);
+    place(state, a, "hero", "close");
+    place(state, a, "archer", "ranged");
+    place(state, a, "medic", "siege");
+    expect(totalScore(state, a)).toBe(15);
+    const knight = toHand(state, a, "knight");
+    const action = { type: "play", card: knight, row: "close" } as const;
+    expect(previewFor(state, a, action).totals.you).toBe(24);
+    const next = act(state, a, action).state;
+    expect(totalScore(next, a)).toBe(24);
+    next.sides[a].rows.close.units.pop();
+    expect(totalScore(next, a)).toBe(15);
+  });
+});
+
+describe("Corsairs", () => {
+  it("draws on Weather chosen by a Leader once, even across Round boundaries", () => {
+    const weather = special("mist", { type: "weather", rows: ["ranged"] });
+    const list = [...repeat("knight", 10), ...repeat("mist", 12)];
+    const { state } = startMatch(
+      setup(1, [deck(list, "corsairs"), deck(list)], [weather, ...CARDS]),
+    );
+    state.turn = 0;
+    state.defs["storm-pilot"] = {
+      id: "storm-pilot",
+      kind: "leader",
+      faction: "corsairs",
+      maxCopies: 1,
+      ability: { type: "playWeatherFromDeck" },
+    };
+    state.sides[0].leader = "storm-pilot";
+    const pending = act(state, 0, { type: "leader" }).state;
+    const choice = { type: "choose", cardId: "mist" } as const;
+    expect(previewFor(pending, 0, choice).drawn).toBe(1);
+    const first = act(pending, 0, choice);
+    expect(first.events.filter((e) => e.type === "drew")).toHaveLength(1);
+    const next = endRound(first.state, 1, 0).state;
+    const second = { type: "play", card: toHand(next, 0, "mist") } as const;
+    expect(previewFor(next, 0, second).drawn).toBe(0);
   });
 });

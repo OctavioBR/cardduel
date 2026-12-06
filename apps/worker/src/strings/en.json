@@ -38,5 +38,7 @@
   "replacedBySearch": "You started another search.",
   "requestNotAllowed": "This request is not allowed.",
   "roomUpdated": "This Room closed after an update. Create a new Room.",
-  "signInUnavailable": "Sign in is unavailable. Please try again later."
+  "signInUnavailable": "Sign in is unavailable. Please try again later.",
+  "dwarves": "Dwarves",
+  "corsairs": "Corsairs"
 }
