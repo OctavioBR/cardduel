@@ -44,4 +44,29 @@ describe("MatchBoard", () => {
     const waiting = viewFor(state, state.turn === 0 ? 1 : 0);
     expect(targetsFor(waiting, waiting.you.hand[0]?.uid ?? -1)).toEqual([]);
   });
+
+  it("lets the only Elves player pick who starts beside the Redraw", () => {
+    const elves = createMatch({
+      seed: 5,
+      decks: [devPlainDeck("elves"), devPlainDeck("court")],
+      cards: DEV_PLAIN_CARDS,
+    }).state;
+    const html = renderToStaticMarkup(<MatchBoard view={viewFor(elves, 0)} send={() => {}} />);
+    expect(html).toContain("Keep hand");
+    expect(html).toMatch(
+      /first-turn-option f-elves" aria-pressed="false"[^>]*>I take the first Turn/,
+    );
+    expect(html).toMatch(/first-turn-option f-court" aria-pressed="false"[^>]*>My opponent takes/);
+    const opponent = renderToStaticMarkup(<MatchBoard view={viewFor(elves, 1)} send={() => {}} />);
+    expect(opponent).not.toContain("first-turn-option");
+
+    const asking = [0, 1].reduce<MatchState>((s, seat) => {
+      const result = applyAction(s, seat as Seat, { type: "confirmRedraw" });
+      if (!result.ok) throw new Error(result.rejection.message);
+      return result.state;
+    }, elves);
+    const choosing = renderToStaticMarkup(<MatchBoard view={viewFor(asking, 0)} send={() => {}} />);
+    expect(choosing).toContain("Choose who takes the first Turn to start the Match.");
+    expect(choosing.match(/first-turn-option f-/g)).toHaveLength(2);
+  });
 });

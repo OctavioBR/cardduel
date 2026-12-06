@@ -1,6 +1,6 @@
 import type { Action, MatchEvent, Seat, SeatView } from "@card-duel/engine";
 import { formatCopy } from "@card-duel/strings";
-import { Fragment, type ReactNode, useCallback, useState } from "react";
+import { Fragment, type ReactNode, useCallback, useEffect, useState } from "react";
 import { Card } from "../cards/Card";
 import { FACTION_NAME } from "../cards/factions";
 import { cardName } from "../cards/strings";
@@ -45,7 +45,11 @@ function elvesChooser(view: SeatView): "you" | "opponent" | null {
   return you ? "you" : "opponent";
 }
 
-/** Faction and Leader reveal with the coin flip, then the private Redraw (GLOSSARY.md). */
+/**
+ * Faction and Leader reveal with the coin flip, then the private Redraw (GLOSSARY.md). An
+ * Elves player picks who takes the first Turn here too, at any point: the engine asks only
+ * once both Redraws are done, so the pick is sent then (or at once, if it is already asking).
+ */
 export function OpeningOverlay({
   view,
   send,
@@ -57,6 +61,14 @@ export function OpeningOverlay({
 }) {
   const focusRef = useFocusOnMount<HTMLButtonElement>();
   const { returned, done } = view.you.redraw;
+  const chooser = elvesChooser(view);
+  const [starter, setStarter] = useState<"you" | "opponent" | null>(null);
+  const asking = view.pendingChoice?.kind === "firstTurn";
+  useEffect(() => {
+    if (!asking || starter === null || locked) return;
+    const seat = starter === "you" ? view.seat : view.seat === 0 ? 1 : 0;
+    send({ type: "choose", starter: seat });
+  }, [asking, starter, locked, send, view.seat]);
   return (
     <Overlay title={copy.matchStart} wide>
       <div className="reveal" data-testid="reveal">
@@ -70,12 +82,12 @@ export function OpeningOverlay({
         <div className="reveal-vs">
           <strong>{copy.vs}</strong>
           <span data-testid="coin-flip">
-            {elvesChooser(view) === "you" ? (
+            {chooser === "you" ? (
               <>
                 {copy.elvesChooses} <span className="who-you">{copy.coinFlipYou}</span>
                 {copy.elvesYouChooseWhoStarts}
               </>
-            ) : elvesChooser(view) === "opponent" ? (
+            ) : chooser === "opponent" ? (
               <>
                 {copy.elvesChooses}{" "}
                 <span className="who-opponent">{copy.coinFlipYourOpponent}</span>
@@ -98,6 +110,26 @@ export function OpeningOverlay({
               </>
             )}
           </span>
+          {chooser === "you" ? (
+            <fieldset
+              className="first-turn-options"
+              aria-label={copy.elvesChooseWhoTakesTheFirstTurn}
+              data-testid="first-turn"
+            >
+              {(["you", "opponent"] as const).map((who) => (
+                <button
+                  key={who}
+                  type="button"
+                  className={`first-turn-option f-${view[who].faction}`}
+                  aria-pressed={starter === who}
+                  disabled={locked}
+                  onClick={() => setStarter(who)}
+                >
+                  {who === "you" ? copy.iTakeTheFirstTurn : copy.myOpponentTakesTheFirstTurn}
+                </button>
+              ))}
+            </fieldset>
+          ) : null}
         </div>
         <div className="reveal-side">
           <span className="reveal-label">
@@ -107,7 +139,11 @@ export function OpeningOverlay({
           <Card cardId={view.opponent.leader.cardId} size="tile" />
         </div>
       </div>
-      {done ? (
+      {asking && starter === null ? (
+        <p className="redraw-wait" data-testid="first-turn-wait">
+          {copy.chooseWhoTakesTheFirstTurnToStart}
+        </p>
+      ) : done ? (
         <p className="redraw-wait" data-testid="redraw-wait">
           {copy.youReturned}
           {returned}

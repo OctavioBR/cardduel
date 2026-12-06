@@ -123,6 +123,7 @@ export function MatchBoard({
   const canPass = view.legalActions.some((a) => a.type === "pass");
   const weathered = weatheredRows(view);
   const seen = new Set(view.you.seenByOpponent);
+  const firstTurnChoice = view.pendingChoice?.kind === "firstTurn";
 
   const focusTarget = (key: string | undefined) => {
     if (!key) return;
@@ -500,13 +501,15 @@ export function MatchBoard({
           <Card cardId={draggedCard.cardId} artIndex={draggedCard.artIndex} size="hand" />
         </div>
       ) : null}
-      {view.phase === "redraw" ? (
+      {view.phase === "redraw" || firstTurnChoice ? (
         <OpeningOverlay view={view} send={sendLocked} locked={locked} />
       ) : null}
       {roundResult && !animating && view.phase !== "ended" ? (
         <RoundResultOverlay summary={roundResult} onContinue={() => setRoundResult(null)} />
       ) : null}
-      {view.pendingChoice ? <ChoiceOverlay view={view} send={sendLocked} locked={locked} /> : null}
+      {view.pendingChoice && !firstTurnChoice ? (
+        <ChoiceOverlay view={view} send={sendLocked} locked={locked} />
+      ) : null}
       {leaderOpen && !view.pendingChoice ? (
         <LeaderDialog
           view={view}

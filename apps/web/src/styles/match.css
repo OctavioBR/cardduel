@@ -335,9 +335,48 @@
 }
 .first-turn-options {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.first-turn-option {
+  --tint: var(--cd-neutral);
+  --ink: var(--cd-text);
+  --on-tint: #111;
+  background: transparent;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  font-weight: 700;
+}
+.first-turn-option.f-swarm {
+  --tint: var(--cd-swarm);
+  --ink: var(--cd-swarm-ink);
+}
+.first-turn-option.f-court {
+  --tint: var(--cd-court);
+  --ink: var(--cd-court-ink);
+  --on-tint: #fff;
+}
+.first-turn-option.f-kingdom {
+  --tint: var(--cd-kingdom);
+  --ink: var(--cd-kingdom-ink);
+  --on-tint: #fff;
+}
+.first-turn-option.f-vikings {
+  --tint: var(--cd-vikings);
+  --ink: var(--cd-vikings-ink);
+}
+.first-turn-option.f-elves {
+  --tint: var(--cd-elves);
+  --ink: var(--cd-elves-ink);
+}
+.first-turn-option[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--on-tint);
 }
 button.pile:hover .pile-stack {
   outline: 1px solid var(--cd-muted);
