@@ -392,6 +392,14 @@
   --tint: var(--cd-elves);
   --ink: var(--cd-elves-ink);
 }
+.first-turn-option.f-dwarves {
+  --tint: var(--cd-dwarves);
+  --ink: var(--cd-dwarves-ink);
+}
+.first-turn-option.f-corsairs {
+  --tint: var(--cd-corsairs);
+  --ink: var(--cd-corsairs-ink);
+}
 .first-turn-option[aria-pressed="true"] {
   background: var(--tint);
   color: var(--on-tint);
