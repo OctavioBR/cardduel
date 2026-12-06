@@ -84,7 +84,7 @@ test("new players have a Valid Starter Deck for each Faction after signing up", 
   page,
 }) => {
   await signUpVia(page, uniqueName("seeded"), "/decks");
-  for (const faction of ["Swarm", "Court"]) {
+  for (const faction of ["Swarm", "Court", "Dwarves", "Corsairs"]) {
     await page.getByRole("tab", { name: faction, exact: true }).click();
     await expect(page.locator(".deck-list li")).toHaveCount(1);
     await page.getByRole("link", { name: `${faction} Starter`, exact: true }).click();

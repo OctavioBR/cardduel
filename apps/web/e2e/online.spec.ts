@@ -8,15 +8,15 @@ test("new players take Seats with their seeded Starter Decks and start a Match",
   const bob = await (await browser.newContext()).newPage();
 
   await signUpVia(alice, uniqueName("alice"));
-  await chooseDeck(alice, "Swarm Starter");
+  await chooseDeck(alice, "Dwarves Starter");
   await alice.getByRole("button", { name: "Create Room" }).click();
   await expect(alice).toHaveURL(/\/r\/[2-9A-Z]{6}$/);
   const code = alice.url().split("/").pop() ?? "";
   // The Home Deck takes the Seat.
-  await expect(alice.getByText("You chose Swarm Starter", { exact: false })).toBeVisible();
+  await expect(alice.getByText("You chose Dwarves Starter", { exact: false })).toBeVisible();
 
   await signUpVia(bob, uniqueName("bob"));
-  await chooseDeck(bob, "Court Starter");
+  await chooseDeck(bob, "Corsairs Starter");
   await bob.getByLabel("Room code").fill(code.toLowerCase());
   await bob.getByRole("button", { name: "Join Room" }).click();
   await expect(bob).toHaveURL(new RegExp(`/r/${code}$`));

@@ -54,7 +54,9 @@ describe("Clerk authentication", () => {
         ).all()
       ).results,
     ).toEqual([
+      { faction: "corsairs", n: 1 },
       { faction: "court", n: 1 },
+      { faction: "dwarves", n: 1 },
       { faction: "elves", n: 1 },
       { faction: "kingdom", n: 1 },
       { faction: "swarm", n: 1 },

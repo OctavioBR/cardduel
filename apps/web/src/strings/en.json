@@ -267,5 +267,9 @@
   "accountSettings": "Account settings",
   "signInAndSecurity": "Sign-in and security",
   "couldNotLoadProfile": "Could not load your profile. Try again.",
-  "couldNotVerifySignIn": "Your sign-in could not be verified. Try again, or sign out and sign in again."
+  "couldNotVerifySignIn": "Your sign-in could not be verified. Try again, or sign out and sign in again.",
+  "dwarves": "Dwarves",
+  "corsairs": "Corsairs",
+  "dwarvesAbility": "While you control a non-Hero Unit Card on each of your three Rows, your Score is 3 higher.",
+  "corsairsAbility": "The first time you Play a Weather card each Match, draw one card."
 }

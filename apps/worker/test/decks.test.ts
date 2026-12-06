@@ -1,5 +1,6 @@
 import { env, SELF } from "cloudflare:test";
 import { CURRENT_CATALOG_VERSION, getCatalog } from "@card-duel/catalog";
+import { FACTIONS } from "@card-duel/engine";
 import { describe, expect, it } from "vitest";
 import type { DeckJson } from "../src/decks";
 import { newIdentity, sessionToken } from "./identity";
@@ -31,8 +32,8 @@ describe("Deck API", () => {
   it("gives a new player one current Starter Deck per Faction", async () => {
     const me = await newPlayer();
     const { decks } = (await (await api(me, "")).json()) as { decks: DeckJson[] };
-    expect(decks).toHaveLength(5);
-    expect(new Set(decks.map((deck) => deck.id)).size).toBe(5);
+    expect(decks).toHaveLength(FACTIONS.length);
+    expect(new Set(decks.map((deck) => deck.id)).size).toBe(FACTIONS.length);
     if (!CURRENT_CATALOG_VERSION) throw new Error("No catalog version");
     const catalog = getCatalog(CURRENT_CATALOG_VERSION);
     const names = {
@@ -41,8 +42,10 @@ describe("Deck API", () => {
       kingdom: "Kingdom Starter",
       vikings: "Vikings Starter",
       elves: "Elves Starter",
+      dwarves: "Dwarves Starter",
+      corsairs: "Corsairs Starter",
     } as const;
-    for (const faction of ["swarm", "court", "kingdom", "vikings", "elves"] as const) {
+    for (const faction of FACTIONS) {
       expect(decks.find((deck) => deck.faction === faction)).toMatchObject({
         ...catalog.starterDecks[faction],
         name: names[faction],
@@ -116,7 +119,7 @@ describe("Deck API", () => {
     const swarm = (await (await api(me, "?faction=swarm")).json()) as { decks: DeckJson[] };
     expect(swarm.decks.map((d) => d.name)).toEqual(["Two", "One", "Swarm Starter"]);
     const all = (await (await api(me, "")).json()) as { decks: DeckJson[] };
-    expect(all.decks).toHaveLength(8);
+    expect(all.decks).toHaveLength(FACTIONS.length + 3);
   });
 
   it("updates name, Leader and cards; reports Competitive problems as warnings", async () => {
@@ -163,7 +166,7 @@ describe("Deck API", () => {
     expect((await api(other, `/${deck.id}`, "PUT", { name: "Stolen" })).status).toBe(404);
     expect((await api(other, `/${deck.id}`, "DELETE")).status).toBe(404);
     const othersDecks = ((await (await api(other, "")).json()) as { decks: DeckJson[] }).decks;
-    expect(othersDecks).toHaveLength(5);
+    expect(othersDecks).toHaveLength(FACTIONS.length);
     expect(othersDecks.map((d) => d.id)).not.toContain(deck.id);
     expect(await deckOf(await api(owner, `/${deck.id}`))).toMatchObject({ name: deck.name });
   });

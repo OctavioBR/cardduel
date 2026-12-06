@@ -34,6 +34,7 @@ export interface SideState {
   faction: FactionId;
   leader: CardId;
   leaderUsed: boolean;
+  corsairsWeatherUsed?: boolean;
   /** Ordered: index 0 is the top of the deck. Hidden from both views. */
   deck: Uid[];
   /**

@@ -255,10 +255,11 @@ test("Home refreshes Records after a Forfeit", async ({ browser }) => {
     const bobDefault = await bob
       .locator(".deck-option:has(input:checked) .deck-option-name")
       .textContent();
+    if (!bobDefault) throw new Error("Expected a selected Deck");
     await bob.goto(alice.url());
     // Opening a shared link keeps the Room's Deck picker, with the default Deck preselected.
     const bobDeck = bob.getByRole("button", {
-      name: bobDefault?.startsWith("Swarm") ? /Swarm Starter/ : /Court Starter/,
+      name: bobDefault.trim(),
     });
     await expect(bobDeck).toHaveAttribute("aria-pressed", "true");
     await bobDeck.click();

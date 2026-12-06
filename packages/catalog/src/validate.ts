@@ -1,4 +1,4 @@
-import { type CardDefinition, ROWS, type UnitAbility } from "@card-duel/engine";
+import { type CardDefinition, FACTIONS, ROWS, type UnitAbility } from "@card-duel/engine";
 import { loadCatalog } from "./catalog";
 import { checkValidDeck } from "./deck-checks";
 import type { CatalogData } from "./types";
@@ -53,7 +53,6 @@ export const PASSIVE_LEADER_KINDS = [
 ] as const;
 /** Special Cards a playCardFromDeck Leader may name: those needing no Row or target. */
 const LEADER_PLAYABLE_EFFECTS = ["weather", "clearWeather", "scorch", "frenzy"];
-const FACTIONS = ["swarm", "court", "kingdom", "vikings", "elves"] as const;
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /**

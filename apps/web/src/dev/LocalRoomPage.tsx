@@ -15,12 +15,13 @@ export function seedFromParams(params: URLSearchParams): number {
   return params.has("seed") && Number.isFinite(raw) ? raw : 1;
 }
 
-export type LocalDecks = "plain" | "starter" | "v2" | "elves";
+export type LocalDecks = "plain" | "starter" | "v2" | "elves" | "v3";
 
 const LOCAL_FACTIONS = {
   starter: ["swarm", "court"],
   v2: ["kingdom", "vikings"],
   elves: ["elves", "vikings"],
+  v3: ["dwarves", "corsairs"],
 } as const;
 
 /**
@@ -30,7 +31,7 @@ const LOCAL_FACTIONS = {
  */
 export function createDevLocalRoom(seed: number, decks: LocalDecks = "plain"): LocalRoom {
   if (decks !== "plain") {
-    const catalog = getCatalog("v2");
+    const catalog = getCatalog(decks === "v3" ? "v3" : "v2");
     const factions = LOCAL_FACTIONS[decks];
     return new LocalRoom({
       seed,
@@ -52,7 +53,9 @@ export function LocalRoomPage() {
   const seed = seedFromParams(params);
   const deckParam = params.get("deck");
   const decks: LocalDecks =
-    deckParam === "starter" || deckParam === "v2" || deckParam === "elves" ? deckParam : "plain";
+    deckParam === "starter" || deckParam === "v2" || deckParam === "elves" || deckParam === "v3"
+      ? deckParam
+      : "plain";
   const scenario = params.get("scenario");
   const room = useMemo(() => {
     const chosen = scenario ? SCENARIOS[scenario] : undefined;

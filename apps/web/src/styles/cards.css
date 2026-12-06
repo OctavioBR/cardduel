@@ -29,6 +29,12 @@
 .cd-f-elves {
   --tint: var(--cd-elves);
 }
+.cd-f-dwarves {
+  --tint: var(--cd-dwarves);
+}
+.cd-f-corsairs {
+  --tint: var(--cd-corsairs);
+}
 .cd-f-neutral {
   --tint: var(--cd-neutral);
 }

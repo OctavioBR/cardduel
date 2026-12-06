@@ -1,6 +1,7 @@
 import { loadCatalog } from "./catalog";
 import { V1 } from "./data/v1";
 import { V2 } from "./data/v2";
+import { V3 } from "./data/v3";
 import type { Catalog, CatalogData } from "./types";
 
 /**
@@ -9,7 +10,7 @@ import type { Catalog, CatalogData } from "./types";
  * replay. `data/released.json` records each released version's fingerprint; a test fails
  * if a released version changes.
  */
-export const CATALOG_VERSIONS: readonly CatalogData[] = [V1, V2];
+export const CATALOG_VERSIONS: readonly CatalogData[] = [V1, V2, V3];
 
 /** The version new Matches pin: the newest one, or null before the first card set. */
 export const CURRENT_CATALOG_VERSION: string | null = CATALOG_VERSIONS.at(-1)?.version ?? null;

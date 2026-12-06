@@ -95,6 +95,12 @@
 .leader-chip.f-elves {
   --tint: var(--cd-elves);
 }
+.leader-chip.f-dwarves {
+  --tint: var(--cd-dwarves);
+}
+.leader-chip.f-corsairs {
+  --tint: var(--cd-corsairs);
+}
 .leader-state {
   font-size: 9px;
   text-transform: uppercase;
@@ -153,6 +159,12 @@
 }
 .player-panel.f-elves .total-score {
   color: var(--cd-elves);
+}
+.player-panel.f-dwarves .total-score {
+  color: var(--cd-dwarves);
+}
+.player-panel.f-corsairs .total-score {
+  color: var(--cd-corsairs);
 }
 .passed {
   color: var(--cd-text);
@@ -332,6 +344,12 @@
 }
 .pile.f-elves {
   --tint: var(--cd-elves);
+}
+.pile.f-dwarves {
+  --tint: var(--cd-dwarves);
+}
+.pile.f-corsairs {
+  --tint: var(--cd-corsairs);
 }
 .first-turn-options {
   display: flex;
@@ -903,4 +921,14 @@ button.last-action[aria-expanded="true"] {
   place-items: center;
   color: var(--cd-text);
   font-size: 24px;
+}
+
+.panel-faction {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.panel-faction .faction-icon {
+  width: 1em;
+  height: 1em;
 }

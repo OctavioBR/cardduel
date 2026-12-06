@@ -89,6 +89,10 @@ export function playSpecial(
     case "weather":
       state.weather.push(uid);
       played("weather");
+      if (state.sides[seat].faction === "corsairs" && !state.sides[seat].corsairsWeatherUsed) {
+        state.sides[seat].corsairsWeatherUsed = true;
+        draw(state, seat, 1, events);
+      }
       return;
     case "clearWeather": {
       played("none");

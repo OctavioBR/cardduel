@@ -1,6 +1,7 @@
 import type { CardRef, FactionId, LeaderView } from "@card-duel/engine";
 import { formatCopy } from "@card-duel/strings";
-import { FACTION_NAME } from "../cards/factions";
+import { FactionIcon } from "../cards/FactionIcon";
+import { FACTION_ABILITY, FACTION_NAME } from "../cards/factions";
 import { cardName } from "../cards/strings";
 import copy from "../strings/en.json";
 
@@ -64,7 +65,12 @@ export function PlayerPanel(props: {
       )}
       <div className="player-info">
         <span className="player-name">{name}</span>
-        <span>{FACTION_NAME[props.faction]}</span>
+        <span
+          className={`panel-faction f-${props.faction} faction-ink`}
+          title={FACTION_ABILITY[props.faction]}
+        >
+          <FactionIcon faction={props.faction} /> {FACTION_NAME[props.faction]}
+        </span>
         <div className="gems" role="img" aria-label={formatCopy(copy.gems, { p0: props.gems })}>
           {[0, 1].map((i) => (
             <svg

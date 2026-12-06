@@ -165,7 +165,7 @@ button:disabled {
     padding-inline: 0.25rem;
   }
   .gallery-groups h2 {
-    scroll-margin-top: 7rem;
+    scroll-margin-top: 10.5rem;
   }
 }
 
@@ -381,6 +381,14 @@ button.link {
 :is(.faction-ink, .deck-option).f-elves {
   --tint: var(--cd-elves);
   --ink: var(--cd-elves-ink);
+}
+:is(.faction-ink, .deck-option).f-dwarves {
+  --tint: var(--cd-dwarves);
+  --ink: var(--cd-dwarves-ink);
+}
+:is(.faction-ink, .deck-option).f-corsairs {
+  --tint: var(--cd-corsairs);
+  --ink: var(--cd-corsairs-ink);
 }
 .faction-ink {
   color: var(--ink);
@@ -842,6 +850,12 @@ button.outline:hover:not(:disabled) {
 .tab.f-elves {
   --tint: var(--cd-elves);
 }
+.tab.f-dwarves {
+  --tint: var(--cd-dwarves);
+}
+.tab.f-corsairs {
+  --tint: var(--cd-corsairs);
+}
 .tab .faction-icon {
   flex: none;
   width: 1.15rem;
@@ -961,6 +975,14 @@ button.outline:hover:not(:disabled) {
   background: var(--cd-elves);
   color: #fff;
 }
+.deck-choice.f-dwarves {
+  background: var(--cd-dwarves);
+  color: #111;
+}
+.deck-choice.f-corsairs {
+  background: var(--cd-corsairs);
+  color: #111;
+}
 .deck-choice:hover {
   filter: brightness(1.1);
 }
@@ -993,6 +1015,14 @@ button.outline:hover:not(:disabled) {
 .faction-badge.f-elves {
   background: var(--cd-elves);
   color: #fff;
+}
+.faction-badge.f-dwarves {
+  background: var(--cd-dwarves);
+  color: #111;
+}
+.faction-badge.f-corsairs {
+  background: var(--cd-corsairs);
+  color: #111;
 }
 .editor-actions {
   margin-left: auto;

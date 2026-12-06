@@ -5,14 +5,14 @@ import {
   type DeckProblem,
   getCatalog,
 } from "@card-duel/catalog";
-import type { FactionId } from "@card-duel/engine";
+import { FACTIONS, type FactionId } from "@card-duel/engine";
 import { formatCopy } from "@card-duel/strings";
 import type { Account } from "./auth/session";
 import { json } from "./http";
 import { starterDeck } from "./starter-decks";
 import copy from "./strings/en.json";
 
-export const FACTIONS: readonly FactionId[] = ["swarm", "court", "kingdom", "vikings", "elves"];
+export { FACTIONS } from "@card-duel/engine";
 export const MAX_DECK_NAME = 40;
 /** A generous cap on stored card ids; a Valid Deck needs far fewer. */
 export const MAX_DECK_CARDS = 80;

@@ -9,6 +9,8 @@ const FACTION_NAME: Record<FactionId, string> = {
   kingdom: copy.kingdom,
   vikings: copy.vikings,
   elves: copy.elves,
+  dwarves: copy.dwarves,
+  corsairs: copy.corsairs,
 };
 
 /** A player-owned copy of the current Card Catalog's Starter Deck. */
