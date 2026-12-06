@@ -1,11 +1,37 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { AbilityIcon, RowIcon } from "../cards/icons";
+import { cardDef } from "../cards/strings";
 import copy from "../strings/en.json";
+import type { LoggedAction } from "./last-action";
+
+/** A Played Unit's Row and Strength, or a Special card's effect icon; nothing otherwise. */
+function PlayedCardMark({ card }: { card: LoggedAction["card"] }) {
+  const def = card && cardDef(card.cardId);
+  if (!card || !def) return null;
+  if (def.kind === "unit") {
+    const row = card.zone === "weather" || card.zone === "none" ? def.row : card.zone;
+    return (
+      <span className="action-mark" aria-hidden="true">
+        <RowIcon row={row} size={12} />
+        <span className="action-strength">{def.strength}</span>
+      </span>
+    );
+  }
+  if (def.kind === "special") {
+    return (
+      <span className="action-mark" aria-hidden="true">
+        <AbilityIcon name={def.effect.type} size={12} />
+      </span>
+    );
+  }
+  return null;
+}
 
 /**
  * The last action as a status line. Pressing it opens the Action History: the last actions
  * either player took, newest first. Escape or a press outside closes it.
  */
-export function ActionHistory({ actions }: { actions: readonly string[] }) {
+export function ActionHistory({ actions }: { actions: readonly LoggedAction[] }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -40,7 +66,7 @@ export function ActionHistory({ actions }: { actions: readonly string[] }) {
           aria-controls={listId}
           onClick={() => setOpen(!open)}
         >
-          {actions[0]}
+          {actions[0]?.text}
         </button>
       </div>
       {open ? (
@@ -52,10 +78,13 @@ export function ActionHistory({ actions }: { actions: readonly string[] }) {
         >
           <h3>{copy.actionHistory}</h3>
           <ol>
-            {actions.map((text, i) => (
+            {actions.map((action, i) => (
               // The list only grows at its head, so position plus text is stable enough.
               // biome-ignore lint/suspicious/noArrayIndexKey: the same text can repeat.
-              <li key={`${actions.length - i}-${text}`}>{text}</li>
+              <li key={`${actions.length - i}-${action.text}`}>
+                <PlayedCardMark card={action.card} />
+                {action.text}
+              </li>
             ))}
           </ol>
         </section>

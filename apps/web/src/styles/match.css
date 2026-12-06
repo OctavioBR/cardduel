@@ -837,6 +837,28 @@ button.last-action[aria-expanded="true"] {
   padding: 0;
   list-style: none;
 }
+.action-history-popup li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.action-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 30px;
+  padding: 1px 4px;
+  border: 1px solid var(--cd-line);
+  border-radius: 4px;
+  color: var(--cd-muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.action-strength {
+  color: var(--cd-text);
+}
 .action-history-popup li:first-child {
   font-weight: 700;
 }

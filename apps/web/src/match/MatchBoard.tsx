@@ -19,7 +19,7 @@ import {
   roundSummary,
 } from "./FlowOverlays";
 import { LeaderDialog } from "./LeaderDialog";
-import { lastActionText, pushAction } from "./last-action";
+import { type LoggedAction, lastAction, pushAction } from "./last-action";
 import { Overlay } from "./Overlay";
 import { Piles } from "./Piles";
 import { PlayerPanel } from "./PlayerPanel";
@@ -88,7 +88,7 @@ export function MatchBoard({
   const [leaderOpen, setLeaderOpen] = useState(false);
   const [roundResult, setRoundResult] = useState<RoundSummary | null>(null);
   // The last Turns either player took, newest first; a batch without one keeps the list.
-  const [actions, setActions] = useState<string[]>([]);
+  const [actions, setActions] = useState<LoggedAction[]>([]);
   const shownBatch = useRef<number | undefined>(undefined);
   const latestView = useRef(view);
   latestView.current = view;
@@ -97,7 +97,7 @@ export function MatchBoard({
     shownBatch.current = events.seq;
     const summary = roundSummary(events.events, view.seat);
     if (summary) setRoundResult(summary);
-    const action = lastActionText(events.events, view.seat, latestView.current);
+    const action = lastAction(events.events, view.seat, latestView.current);
     if (action) setActions((list) => pushAction(list, action));
   }, [events, view.seat]);
   const [knownOpen, setKnownOpen] = useState(false);

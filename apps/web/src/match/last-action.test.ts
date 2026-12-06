@@ -10,7 +10,7 @@ import {
 } from "@card-duel/engine";
 import { describe, expect, it } from "vitest";
 import { cardName } from "../cards/strings";
-import { ACTION_HISTORY_SIZE, lastActionText, pushAction } from "./last-action";
+import { ACTION_HISTORY_SIZE, lastAction, pushAction } from "./last-action";
 
 const created = createMatch({
   seed: 5,
@@ -29,12 +29,13 @@ const other: Seat = actor === 0 ? 1 : 0;
 function describeFromBothSeats(action: Action, timedOut = false) {
   const result = applyAction(started, actor, action, { timedOut });
   if (!result.ok) throw new Error(result.rejection.message);
-  return [actor, other].map((seat) =>
-    lastActionText(filterEvents(result.events, seat), seat, viewFor(result.state, seat)),
+  return [actor, other].map(
+    (seat) =>
+      lastAction(filterEvents(result.events, seat), seat, viewFor(result.state, seat))?.text,
   );
 }
 
-describe("lastActionText", () => {
+describe("lastAction", () => {
   it("names the card Played, from each Seat's point of view", () => {
     const view = viewFor(started, actor);
     const play = view.legalActions.find((a) => a.type === "play");
@@ -46,6 +47,22 @@ describe("lastActionText", () => {
       `You played ${name}.`,
       `Your opponent played ${name}.`,
     ]);
+  });
+
+  it("carries the card Played and where it landed, but no card for a Pass", () => {
+    const view = viewFor(started, actor);
+    const play = view.legalActions.find((a) => a.type === "play");
+    if (play?.type !== "play") throw new Error("no play");
+    const card = view.you.hand.find((c) => c.uid === play.card);
+    const { preview: _preview, ...action } = play;
+    const result = applyAction(started, actor, action as Action);
+    if (!result.ok) throw new Error(result.rejection.message);
+    const logged = lastAction(result.events, actor, viewFor(result.state, actor));
+    expect(logged?.card?.cardId).toBe(card?.cardId);
+    expect(logged?.card?.zone).not.toBe("none");
+    const passed = applyAction(started, actor, { type: "pass" });
+    if (!passed.ok) throw new Error(passed.rejection.message);
+    expect(lastAction(passed.events, actor, viewFor(passed.state, actor))?.card).toBeUndefined();
   });
 
   it("describes a Pass", () => {
@@ -65,7 +82,7 @@ describe("lastActionText", () => {
   it("is null for a batch without a Turn, such as a Redraw", () => {
     const result = applyAction(created, 0, { type: "confirmRedraw" });
     if (!result.ok) throw new Error(result.rejection.message);
-    expect(lastActionText(result.events, 0, viewFor(result.state, 0))).toBeNull();
+    expect(lastAction(result.events, 0, viewFor(result.state, 0))).toBeNull();
   });
 });
 
