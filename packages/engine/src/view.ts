@@ -90,6 +90,11 @@ export interface OpponentSideView {
   redraw: RedrawView;
 }
 
+export interface RoundView {
+  scores: { you: number; opponent: number };
+  winner: "you" | "opponent" | null;
+}
+
 /** Everything one Seat may see and do. The client renders only this (ADR-0002). */
 export interface SeatView {
   seat: Seat;
@@ -101,6 +106,8 @@ export interface SeatView {
   /** Whose Turn it is, as "you" or "opponent", or null when nobody can act. */
   turn: "you" | "opponent" | null;
   result: MatchResult | null;
+  /** Every finished Round's Scores and winner, in order. */
+  rounds: RoundView[];
   you: OwnSideView;
   opponent: OpponentSideView;
   board: { you: BoardSideView; opponent: BoardSideView };
@@ -131,6 +138,10 @@ export function viewFor(state: MatchState, seat: Seat): SeatView {
     roundStarter: state.roundStarter === seat ? "you" : "opponent",
     turn: state.turn === null ? null : state.turn === seat ? "you" : "opponent",
     result: state.result,
+    rounds: state.rounds.map((r) => ({
+      scores: { you: r.scores[seat], opponent: r.scores[other] },
+      winner: r.winner === null ? null : r.winner === seat ? "you" : "opponent",
+    })),
     you: {
       faction: own.faction,
       leader: leaderView(state, seat),

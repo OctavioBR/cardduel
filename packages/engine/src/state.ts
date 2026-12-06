@@ -85,7 +85,7 @@ export interface PendingChoice {
  * Shape version of `MatchState`. A Room rebuilds a snapshot of another version from the
  * seed and action log (ADR-0003).
  */
-export const MATCH_STATE_VERSION = 2;
+export const MATCH_STATE_VERSION = 3;
 
 /** Plain JSON data: the Room snapshots it (ADR-0003). */
 export interface MatchState {
@@ -109,6 +109,13 @@ export interface MatchState {
   /** Number of accepted actions. Clients echo it so the Room can reject stale actions. */
   actionCount: number;
   result: MatchResult | null;
+  /** Every finished Round's Scores, by Seat, and its winner (null for a Tie lost by both). */
+  rounds: RoundRecord[];
+}
+
+export interface RoundRecord {
+  scores: [number, number];
+  winner: Seat | null;
 }
 
 export interface DeckSpec {

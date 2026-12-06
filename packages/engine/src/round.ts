@@ -51,6 +51,19 @@ function endRound(state: MatchState, events: MatchEvent[]): void {
   }
   const gems: [number, number] = [state.sides[0].gems, state.sides[1].gems];
   events.push({ type: "roundEnded", round: state.round, scores, winner, gems });
+  state.rounds.push({ scores, winner });
+
+  // The last Round leaves the battlefield as it ended, so players can see how the Match ended.
+  const out0 = gems[0] <= 0;
+  const out1 = gems[1] <= 0;
+  if (out0 && out1) {
+    endMatch(state, { outcome: "draw" }, events);
+    return;
+  }
+  if (out0 || out1) {
+    endMatch(state, { outcome: "win", winner: out0 ? 1 : 0, reason: "gems" }, events);
+    return;
+  }
 
   // (2) Swarm keeps one random non-Hero Unit it controls; (3) everything else is discarded.
   const kept = new Set<Uid>();
@@ -68,17 +81,6 @@ function endRound(state: MatchState, events: MatchEvent[]): void {
     });
   }
   clearBattlefield(state, events, kept);
-
-  const out0 = gems[0] <= 0;
-  const out1 = gems[1] <= 0;
-  if (out0 && out1) {
-    endMatch(state, { outcome: "draw" }, events);
-    return;
-  }
-  if (out0 || out1) {
-    endMatch(state, { outcome: "win", winner: out0 ? 1 : 0, reason: "gems" }, events);
-    return;
-  }
 
   // (4) Kingdom draws a card for winning the Round.
   if (winner !== null && state.sides[winner].faction === "kingdom") {

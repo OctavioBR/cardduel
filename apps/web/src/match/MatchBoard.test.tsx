@@ -35,6 +35,29 @@ describe("MatchBoard", () => {
     expect(html).toContain("Pass");
   });
 
+  it("shows the Match result and each Round's Scores beside the battlefield, not in a dialog", () => {
+    const view = {
+      ...viewFor(state, 0),
+      phase: "ended" as const,
+      turn: null,
+      legalActions: [],
+      result: { outcome: "win" as const, winner: 0 as Seat, reason: "gems" as const },
+      rounds: [
+        { scores: { you: 21, opponent: 17 }, winner: "you" as const },
+        { scores: { you: 9, opponent: 30 }, winner: "opponent" as const },
+        { scores: { you: 25, opponent: 24 }, winner: "you" as const },
+      ],
+    };
+    const html = renderToStaticMarkup(<MatchBoard view={view} send={() => {}} />);
+    expect(html).not.toContain('role="dialog"');
+    expect(html.match(/data-testid="row-/g)).toHaveLength(6);
+    expect(html).toContain("You won the Match");
+    expect(html).toContain("Round 3");
+    expect(html.match(/class="round-won who-you"/g)).toHaveLength(2);
+    expect(html.match(/class="round-won who-opponent">30/g)).toHaveLength(1);
+    expect(html).not.toContain("pass-button");
+  });
+
   it("takes playable Rows only from the view's legal actions", () => {
     const view = viewFor(state, state.turn as Seat);
     const card = view.you.hand[0];

@@ -13,7 +13,7 @@ import { ChoiceOverlay } from "./ChoiceOverlay";
 import { FactionDialog } from "./FactionDialog";
 import {
   ForfeitButton,
-  MatchEndOverlay,
+  MatchEndPanel,
   OpeningOverlay,
   RoundResultOverlay,
   type RoundSummary,
@@ -126,6 +126,8 @@ export function MatchBoard({
   const weathered = weatheredRows(view);
   const seen = new Set(view.you.seenByOpponent);
   const firstTurnChoice = view.pendingChoice?.kind === "firstTurn";
+  // The result replaces the Round info once the last events have played out.
+  const matchEnded = view.phase === "ended" && view.result !== null && !animating;
 
   const focusTarget = (key: string | undefined) => {
     if (!key) return;
@@ -343,36 +345,47 @@ export function MatchBoard({
               </span>
             ))}
           </section>
-          <div>
-            {copy.round}
-            {view.round}
-          </div>
-          <TurnLabel view={view} />
-          {view.phase !== "ended" ? <TurnTimers timer={turnTimer} /> : null}
-          {actions.length > 0 && view.phase !== "redraw" ? (
-            <ActionHistory actions={actions} />
-          ) : null}
-          {view.opponentChoosing ? (
-            <div className="notice">{copy.yourOpponentIsChoosing}</div>
-          ) : null}
-          {view.phase === "turns" && view.opponent.passed ? (
-            <div className="opponent-passed" role="status" data-testid="opponent-passed">
-              {copy.yourOpponentPassed}
-            </div>
-          ) : null}
-          {view.phase === "redraw" ? (
-            <div>
-              {copy.opponentReturned}
-              {view.opponent.redraw.returned}
-              {copy.card}
-              {view.opponent.redraw.returned === 1 ? "" : "s"}
-            </div>
-          ) : null}
-          {error ? (
-            <div className="error" role="alert">
-              {error}
-            </div>
-          ) : null}
+          {matchEnded ? (
+            <MatchEndPanel
+              view={view}
+              onRematch={onRematch}
+              onLeave={onLeave ?? (() => {})}
+              rematchStatus={rematchStatus}
+            />
+          ) : (
+            <>
+              <div>
+                {copy.round}
+                {view.round}
+              </div>
+              <TurnLabel view={view} />
+              {view.phase !== "ended" ? <TurnTimers timer={turnTimer} /> : null}
+              {actions.length > 0 && view.phase !== "redraw" ? (
+                <ActionHistory actions={actions} />
+              ) : null}
+              {view.opponentChoosing ? (
+                <div className="notice">{copy.yourOpponentIsChoosing}</div>
+              ) : null}
+              {view.phase === "turns" && view.opponent.passed ? (
+                <div className="opponent-passed" role="status" data-testid="opponent-passed">
+                  {copy.yourOpponentPassed}
+                </div>
+              ) : null}
+              {view.phase === "redraw" ? (
+                <div>
+                  {copy.opponentReturned}
+                  {view.opponent.redraw.returned}
+                  {copy.card}
+                  {view.opponent.redraw.returned === 1 ? "" : "s"}
+                </div>
+              ) : null}
+              {error ? (
+                <div className="error" role="alert">
+                  {error}
+                </div>
+              ) : null}
+            </>
+          )}
         </div>
         <PlayerPanel
           who="you"
@@ -387,15 +400,17 @@ export function MatchBoard({
           onLeader={() => setLeaderOpen("you")}
           onFaction={() => setFactionOpen("you")}
         />
-        <button
-          type="button"
-          className={`pass-button${confirmingPass ? " confirming" : ""}`}
-          disabled={!canPass || locked}
-          onClick={pass}
-          aria-keyshortcuts="P"
-        >
-          {confirmingPass ? copy.confirmPass : copy.pass}
-        </button>
+        {matchEnded ? null : (
+          <button
+            type="button"
+            className={`pass-button${confirmingPass ? " confirming" : ""}`}
+            disabled={!canPass || locked}
+            onClick={pass}
+            aria-keyshortcuts="P"
+          >
+            {confirmingPass ? copy.confirmPass : copy.pass}
+          </button>
+        )}
       </aside>
 
       <section className="field" aria-label={copy.battlefield}>
@@ -542,14 +557,6 @@ export function MatchBoard({
             ))}
           </div>
         </Overlay>
-      ) : null}
-      {view.phase === "ended" && view.result && !animating ? (
-        <MatchEndOverlay
-          view={view}
-          onRematch={onRematch}
-          onLeave={onLeave ?? (() => {})}
-          rematchStatus={rematchStatus}
-        />
       ) : null}
     </div>
   );
